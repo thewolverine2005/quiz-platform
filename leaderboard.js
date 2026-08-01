@@ -1,30 +1,61 @@
 /* ==========================================================================
-   LEADERBOARD & RANKING LOGIC
+   LEADERBOARD & AUTOMATED TIEBREAKER RESOLUTION ENGINE
    ========================================================================== */
 
 class LeaderboardManager {
+  /**
+   * Sorts participants using a 4-tier Tie-Breaker Algorithm:
+   * Tier 1: Total Score Points (Highest wins)
+   * Tier 2: Completion Speed (Fastest total time in seconds wins)
+   * Tier 3: Accuracy / Correct Count (Highest number of correct answers wins)
+   * Tier 4: Timestamp (Earliest join time wins)
+   */
   static getRankedParticipants(participantsObj) {
     if (!participantsObj) return [];
 
     const list = Object.values(participantsObj).map(p => {
-      const totalSpeed = Object.values(p.answers || {}).reduce((sum, a) => sum + (a.timeSpent || 0), 0);
+      const answers = Object.values(p.answers || {});
+      const totalSpeed = answers.reduce((sum, a) => sum + (a.timeSpent || 0), 0);
+      const correctCount = answers.filter(a => a.correct).length;
+
       return {
         ...p,
-        totalSpeed: parseFloat(totalSpeed.toFixed(2))
+        totalSpeed: parseFloat(totalSpeed.toFixed(2)),
+        correctCount: correctCount,
+        hometown: p.hometown || p.roll || 'N/A' // Backward compatibility fallback
       };
     });
 
+    // 4-Tier Tie-Breaker Sorting Engine
     list.sort((a, b) => {
+      // Tier 1: Score
       if (b.score !== a.score) {
         return b.score - a.score;
       }
-      return a.totalSpeed - b.totalSpeed;
+      // Tier 2: Speed (Ascending - lower seconds is faster)
+      if (a.totalSpeed !== b.totalSpeed) {
+        return a.totalSpeed - b.totalSpeed;
+      }
+      // Tier 3: Correct Count (Descending)
+      if (b.correctCount !== a.correctCount) {
+        return b.correctCount - a.correctCount;
+      }
+      // Tier 4: Join Timestamp (Ascending)
+      return (a.joinedAt || 0) - (b.joinedAt || 0);
     });
 
-    return list.map((item, index) => ({
-      ...item,
-      rank: index + 1
-    }));
+    return list.map((item, index) => {
+      // Check if there is a score tie with previous player
+      const isTiedWithPrev = index > 0 && list[index - 1].score === item.score;
+      const isTiedWithNext = index < list.length - 1 && list[index + 1].score === item.score;
+      const isTieResolvedBySpeed = isTiedWithPrev || isTiedWithNext;
+
+      return {
+        ...item,
+        rank: index + 1,
+        isTieResolvedBySpeed: isTieResolvedBySpeed
+      };
+    });
   }
 
   static renderLeaderboardTable(containerEl, rankedList) {
@@ -46,12 +77,13 @@ class LeaderboardManager {
           <span class="badge ${player.rank === 1 ? 'badge-warning' : player.rank <= 3 ? 'badge-primary' : 'badge-secondary'}">
             #${player.rank}
           </span>
+          ${player.isTieResolvedBySpeed ? '<span title="Tiebreaker: Resolved by speed & accuracy" style="font-size:0.75rem; margin-left:4px;">⏱️</span>' : ''}
         </td>
         <td>
           <strong>${player.avatar || '🎓'} ${player.name}</strong>
         </td>
-        <td>${player.roll || 'N/A'}</td>
-        <td>${player.dept || 'N/A'}</td>
+        <td>📍 ${player.hometown}</td>
+        <td>${player.dept}</td>
         <td><strong style="color: var(--accent-gold); font-size: 1.1rem;">${player.score} pts</strong></td>
         <td>${player.totalSpeed}s</td>
       </tr>

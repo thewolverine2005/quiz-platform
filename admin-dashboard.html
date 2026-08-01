@@ -83,22 +83,28 @@
           <button id="btn-next-q" class="btn btn-primary" disabled>⏭ Next Question</button>
           <button id="btn-pause-quiz" class="btn btn-secondary" disabled>⏸ Pause</button>
           <button id="btn-end-quiz" class="btn btn-danger" disabled>⏹ End Quiz</button>
+          <button id="btn-projector-qr" class="btn btn-accent">📺 Fullscreen Join QR</button>
           <button id="btn-reset-quiz" class="btn btn-secondary">🔄 Reset Room</button>
-          <button id="btn-export-excel" class="btn btn-accent">📥 Export Excel</button>
+          <button id="btn-export-excel" class="btn btn-secondary">📥 Export Excel</button>
           <button id="btn-firebase-config" class="btn btn-secondary">🔥 Firebase Settings</button>
         </div>
       </div>
 
       <!-- SECTION 1: ROOM CONTROLS & LIVE MONITOR -->
       <section id="section-controls" class="admin-section">
-        <h3 style="margin-bottom: 16px; font-size: 1.4rem;">Live Participant Rankings</h3>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h3 style="font-size: 1.4rem;">Live Participant Rankings</h3>
+          <span class="badge badge-primary" title="Tie-Breaker Rules: 1. Score -> 2. Completion Speed -> 3. Correct Count -> 4. Join Time">
+            ⚖️ Automated Tie-Breaker Active
+          </span>
+        </div>
         <div class="data-table-container">
           <table class="data-table">
             <thead>
               <tr>
                 <th>Rank</th>
                 <th>Name</th>
-                <th>Roll No</th>
+                <th>Hometown</th>
                 <th>Department</th>
                 <th>Score</th>
                 <th>Progress</th>
@@ -225,6 +231,36 @@
       </form>
     </div>
   </div>
+
+  <!-- FULLSCREEN AUDITORIUM PROJECTOR JOIN MODAL -->
+  <div id="projector-qr-modal" class="modal-overlay">
+    <div class="modal-container solid-card text-center" style="max-width: 550px; padding: 40px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3>📺 Auditorium Join Display</h3>
+        <button id="btn-close-proj-modal" class="btn btn-sm btn-secondary">✕</button>
+      </div>
+
+      <div style="background: rgba(124, 77, 255, 0.15); border: 2px dashed var(--primary); padding: 14px; border-radius: var(--radius-md); margin-bottom: 24px;">
+        <div style="font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px;">JOIN ROOM WITH 6-DIGIT PIN</div>
+        <div style="font-family: var(--font-heading); font-size: 2.8rem; font-weight: 900; color: var(--accent-gold); letter-spacing: 6px;">948201</div>
+      </div>
+
+      <div style="background: #fff; padding: 16px; border-radius: 16px; display: inline-block; box-shadow: 0 0 40px rgba(124, 77, 255, 0.5); margin-bottom: 24px;">
+        <div id="dashboard-qr-container"></div>
+      </div>
+
+      <h3 style="font-size: 1.4rem; margin-bottom: 16px;">Scan to Join Live Competition!</h3>
+
+      <div style="display: flex; gap: 12px; justify-content: center;">
+        <a href="projector.html" target="_blank" class="btn btn-accent btn-block">
+          📺 Open Fullscreen Stage Screen
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- QRCode.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <!-- Firebase Web SDK Compat Libraries -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>

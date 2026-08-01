@@ -290,9 +290,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     participantsTableBody.innerHTML = rankedList.map(player => `
       <tr>
-        <td>#${player.rank}</td>
+        <td>
+          <span class="badge ${player.rank === 1 ? 'badge-warning' : player.rank <= 3 ? 'badge-primary' : 'badge-secondary'}">
+            #${player.rank}
+          </span>
+          ${player.isTieResolvedBySpeed ? '<span title="Tiebreaker: Speed & Accuracy Resolved" style="font-size:0.75rem; margin-left:4px;">⏱️</span>' : ''}
+        </td>
         <td><strong>${player.avatar || '🎓'} ${player.name}</strong></td>
-        <td>${player.roll || 'N/A'}</td>
+        <td>📍 ${player.hometown}</td>
         <td>${player.dept || 'N/A'}</td>
         <td><strong style="color: var(--accent-gold);">${player.score} pts</strong></td>
         <td>${Object.keys(player.answers || {}).length} / ${state.questions.length}</td>
@@ -309,6 +314,43 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast('Participant kicked', 'warning');
     }
   };
+
+  // Fullscreen Projector Join QR Modal Logic
+  const btnProjectorQr = document.getElementById('btn-projector-qr');
+  const projectorQrModal = document.getElementById('projector-qr-modal');
+  const btnCloseProjModal = document.getElementById('btn-close-proj-modal');
+  let dashboardQrGenerated = false;
+
+  if (btnProjectorQr) {
+    btnProjectorQr.addEventListener('click', () => {
+      if (projectorQrModal) projectorQrModal.classList.add('active');
+      const container = document.getElementById('dashboard-qr-container');
+      if (container && !dashboardQrGenerated) {
+        const state = quizStore.getRoomState();
+        const pin = state.pin || CONFIG.DEFAULT_ROOM_PIN;
+        const joinUrl = `${window.location.origin}${window.location.pathname.replace('admin-dashboard.html', 'join.html')}?pin=${pin}`;
+
+        container.innerHTML = '';
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(container, {
+            text: joinUrl,
+            width: 240,
+            height: 240,
+            colorDark: "#0d0a1a",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+          });
+          dashboardQrGenerated = true;
+        }
+      }
+    });
+  }
+
+  if (btnCloseProjModal) {
+    btnCloseProjModal.addEventListener('click', () => {
+      if (projectorQrModal) projectorQrModal.classList.remove('active');
+    });
+  }
 
   // Firebase Config Modal Logic
   const btnFirebaseConfig = document.getElementById('btn-firebase-config');

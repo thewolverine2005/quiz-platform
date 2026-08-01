@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Control Dashboard - QuizPulse</title>
+  <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <div class="admin-layout">
+    
+    <!-- Admin Sidebar Nav -->
+    <aside class="admin-sidebar">
+      <a href="index.html" class="brand-logo" style="margin-bottom: 20px;">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">Quiz<span>Admin</span></div>
+      </a>
+
+      <ul class="admin-nav">
+        <li class="admin-nav-item">
+          <a href="#" class="active" data-target="section-controls">🎮 Room Controls</a>
+        </li>
+        <li class="admin-nav-item">
+          <a href="#" data-target="section-questions">📝 Question Bank</a>
+        </li>
+        <li class="admin-nav-item">
+          <a href="#" data-target="section-participants">👥 Live Participants</a>
+        </li>
+        <li class="admin-nav-item" style="margin-top: auto;">
+          <a href="projector.html" target="_blank" style="color: var(--accent-cyan);">📺 Open Projector</a>
+        </li>
+        <li class="admin-nav-item">
+          <a href="#" onclick="adminAuth.logout(); return false;" style="color: var(--danger);">🚪 Logout</a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Admin Main Content Area -->
+    <main class="admin-content">
+      
+      <!-- Stats Overview Header Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-info">
+            <h4>Total Participants</h4>
+            <div id="stat-players" class="stat-value">0</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">❓</div>
+          <div class="stat-info">
+            <h4>Questions Loaded</h4>
+            <div id="stat-questions" class="stat-value">8</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">📈</div>
+          <div class="stat-info">
+            <h4>Average Score</h4>
+            <div id="stat-avg-score" class="stat-value">0 pts</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Room Controls Toolbar -->
+      <div class="room-toolbar">
+        <div class="room-status-indicator">
+          <span>Status:</span>
+          <div id="room-status-dot" class="status-dot idle"></div>
+          <span id="room-status-text">LOBBY</span>
+          <span id="current-q-text" class="badge badge-primary" style="margin-left: 10px;">Question 1 / 8</span>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <button id="btn-start-quiz" class="btn btn-success">▶ Start Quiz</button>
+          <button id="btn-next-q" class="btn btn-primary" disabled>⏭ Next Question</button>
+          <button id="btn-pause-quiz" class="btn btn-secondary" disabled>⏸ Pause</button>
+          <button id="btn-end-quiz" class="btn btn-danger" disabled>⏹ End Quiz</button>
+          <button id="btn-reset-quiz" class="btn btn-secondary">🔄 Reset Room</button>
+          <button id="btn-export-excel" class="btn btn-accent">📥 Export Excel</button>
+        </div>
+      </div>
+
+      <!-- SECTION 1: ROOM CONTROLS & LIVE MONITOR -->
+      <section id="section-controls" class="admin-section">
+        <h3 style="margin-bottom: 16px; font-size: 1.4rem;">Live Participant Rankings</h3>
+        <div class="data-table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Name</th>
+                <th>Roll No</th>
+                <th>Department</th>
+                <th>Score</th>
+                <th>Progress</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="participants-table-body">
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 2: QUESTION BANK MANAGEMENT -->
+      <section id="section-questions" class="admin-section hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h3>Question Bank Manager</h3>
+          <button id="btn-add-question" class="btn btn-primary btn-sm">➕ Add New Question</button>
+        </div>
+
+        <div id="questions-list-container">
+        </div>
+      </section>
+
+      <!-- SECTION 3: PARTICIPANTS MONITOR -->
+      <section id="section-participants" class="admin-section hidden">
+        <h3 style="margin-bottom: 16px;">Active Connected Students</h3>
+        <p style="margin-bottom: 20px;">View or kick connected students from the active room.</p>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ADD QUESTION MODAL DIALOG -->
+  <div id="question-modal" class="modal-overlay">
+    <div class="modal-container solid-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3>Create New Question</h3>
+        <button id="btn-close-modal" class="btn btn-sm btn-secondary">✕</button>
+      </div>
+
+      <form id="form-question">
+        <div class="form-group">
+          <label class="form-label">Question Text</label>
+          <textarea id="input-q-text" class="form-control" rows="2" placeholder="e.g. What is the time complexity of QuickSort?" required></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label" style="color: var(--opt-red);">▲ Option A</label>
+            <input type="text" id="input-opt-a" class="form-control" placeholder="Option A text" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="color: var(--opt-blue);">◆ Option B</label>
+            <input type="text" id="input-opt-b" class="form-control" placeholder="Option B text" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="color: var(--opt-yellow);">● Option C</label>
+            <input type="text" id="input-opt-c" class="form-control" placeholder="Option C text" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" style="color: var(--opt-green);">■ Option D</label>
+            <input type="text" id="input-opt-d" class="form-control" placeholder="Option D text" required>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">Correct Option</label>
+            <select id="select-correct" class="form-control" required>
+              <option value="0">▲ Option A</option>
+              <option value="1">◆ Option B</option>
+              <option value="2">● Option C</option>
+              <option value="3">■ Option D</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <input type="text" id="input-category" class="form-control" placeholder="e.g. Algorithms">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Time Limit (sec)</label>
+            <input type="number" id="input-time" class="form-control" value="30" min="5" max="120" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 10px;">
+          Save Question 💾
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase Web SDK Compat Libraries -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+  <script src="config.js"></script>
+  <script src="store.js"></script>
+  <script src="auth.js"></script>
+  <script src="leaderboard.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

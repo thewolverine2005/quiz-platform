@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login - Live Quiz Platform</title>
+  <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="brand-logo">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">Quiz<span>Pulse</span> <span style="font-size: 0.9rem; color: var(--accent-cyan);">ADMIN</span></div>
+    </a>
+  </nav>
+
+  <main class="app-container center-wrapper">
+    <div class="glass-card" style="max-width: 420px; width: 100%;">
+      <div class="text-center" style="margin-bottom: 24px;">
+        <div style="font-size: 3rem; margin-bottom: 12px;">🔐</div>
+        <h2 style="font-size: 2rem; margin-bottom: 8px;">Admin Portal Login</h2>
+        <p>Enter host security credentials to manage quiz room.</p>
+      </div>
+
+      <form id="form-admin-login">
+        <div class="form-group">
+          <label for="admin-username" class="form-label">Admin Username</label>
+          <input 
+            type="text" 
+            id="admin-username" 
+            class="form-control" 
+            placeholder="e.g. soham.zip" 
+            required 
+            style="font-size: 1.1rem; font-weight: 600;"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="admin-password" class="form-label">Password</label>
+          <input 
+            type="password" 
+            id="admin-password" 
+            class="form-control" 
+            placeholder="••••••••" 
+            required 
+            style="font-size: 1.1rem; letter-spacing: 2px;"
+          >
+        </div>
+
+        <div id="login-error" class="hidden" style="color: var(--danger); font-size: 0.9rem; margin-bottom: 16px; text-align: center;">
+          Invalid Username or Password!
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block">
+          Login to Dashboard ⚡
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Firebase Web SDK Compat Libraries -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    document.getElementById('admin-username').value = CONFIG.ADMIN_USERNAME || 'soham.zip';
+    document.getElementById('admin-password').value = CONFIG.ADMIN_PASSWORD || 'soham@3141';
+
+    document.getElementById('form-admin-login').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = document.getElementById('admin-username').value.trim();
+      const pass = document.getElementById('admin-password').value;
+      const res = adminAuth.login(user, pass);
+      if (res.success) {
+        window.location.href = 'admin-dashboard.html';
+      } else {
+        const errEl = document.getElementById('login-error');
+        errEl.textContent = res.error;
+        errEl.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

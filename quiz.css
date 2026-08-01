@@ -1,0 +1,229 @@
+/* ==========================================================================
+   QUIZ INTERFACE STYLES (Kahoot Style & Participant UI)
+   ========================================================================== */
+
+.quiz-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: rgba(24, 20, 42, 0.7);
+  backdrop-filter: var(--glass-blur);
+  border-radius: var(--radius-lg);
+  margin-bottom: 24px;
+  border: 1px solid var(--surface-glass-border);
+}
+
+.quiz-progress-wrapper {
+  flex: 1;
+  max-width: 300px;
+  margin: 0 20px;
+}
+
+.quiz-progress-text {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.quiz-progress-bar {
+  height: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.quiz-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--primary));
+  border-radius: var(--radius-full);
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Circular Timer SVG */
+.timer-container {
+  position: relative;
+  width: 64px;
+  height: 64px;
+}
+
+.timer-svg {
+  transform: rotate(-90deg);
+  width: 100%;
+  height: 100%;
+}
+
+.timer-bg-circle {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 6;
+}
+
+.timer-progress-circle {
+  fill: none;
+  stroke: var(--accent-cyan);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 176;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s linear, stroke 0.3s ease;
+}
+
+.timer-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #fff;
+}
+
+.timer-warning .timer-progress-circle { stroke: var(--warning); }
+.timer-danger .timer-progress-circle { stroke: var(--danger); }
+.timer-danger .timer-text {
+  color: var(--danger);
+  animation: pulseWarning 0.5s infinite alternate;
+}
+
+@keyframes pulseWarning {
+  from { transform: scale(1); }
+  to { transform: scale(1.15); }
+}
+
+/* Question Box */
+.question-card {
+  text-align: center;
+  padding: 36px 28px;
+  margin-bottom: 30px;
+  background: rgba(24, 20, 42, 0.85);
+  border: 2px solid var(--surface-glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  position: relative;
+}
+
+.question-category {
+  display: inline-block;
+  padding: 6px 14px;
+  background: rgba(124, 77, 255, 0.15);
+  color: var(--accent-cyan);
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.question-text {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.35;
+}
+
+/* Kahoot Options Grid */
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .options-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.option-btn {
+  display: flex;
+  align-items: center;
+  padding: 20px 24px;
+  border-radius: var(--radius-md);
+  border: none;
+  cursor: pointer;
+  color: #fff;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.25rem;
+  text-align: left;
+  box-shadow: var(--shadow-md);
+  transition: transform var(--transition-normal), filter var(--transition-fast), opacity var(--transition-fast);
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  min-height: 80px;
+}
+
+.option-btn:hover:not(:disabled) {
+  transform: translateY(-4px) scale(1.01);
+  filter: brightness(1.15);
+}
+
+.option-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+}
+
+.option-shape {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 18px;
+  font-size: 1.3rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+}
+
+.option-red { background: linear-gradient(135deg, var(--opt-red) 0%, var(--opt-red-hover) 100%); }
+.option-blue { background: linear-gradient(135deg, var(--opt-blue) 0%, var(--opt-blue-hover) 100%); }
+.option-yellow { background: linear-gradient(135deg, var(--opt-yellow) 0%, var(--opt-yellow-hover) 100%); }
+.option-green { background: linear-gradient(135deg, var(--opt-green) 0%, var(--opt-green-hover) 100%); }
+
+.option-btn.selected {
+  outline: 4px solid #fff;
+  outline-offset: -4px;
+  transform: scale(1.02);
+}
+
+.option-btn.correct {
+  background: linear-gradient(135deg, #00c853 0%, #00e676 100%) !important;
+  color: #0d0a1a;
+  outline: 4px solid #fff;
+}
+
+.option-btn.incorrect {
+  opacity: 0.4;
+  filter: grayscale(0.8);
+}
+
+.option-btn:disabled {
+  cursor: default;
+}
+
+.locked-feedback {
+  margin-top: 24px;
+  padding: 16px 24px;
+  background: rgba(24, 20, 42, 0.9);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--surface-glass-border);
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Results & Performance Summary</title>
+  <link rel="stylesheet" href="main.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="brand-logo">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">Quiz<span>Pulse</span></div>
+    </a>
+  </nav>
+
+  <main class="app-container center-wrapper">
+    <div class="glass-card text-center" style="max-width: 600px; width: 100%;">
+      <div id="result-badge-icon" style="font-size: 4rem; margin-bottom: 12px;">🎉</div>
+      <h1 id="result-heading" class="text-gradient" style="font-size: 2.4rem; margin-bottom: 8px;">Quiz Completed!</h1>
+      <p style="margin-bottom: 24px;">Here is your overall performance breakdown.</p>
+
+      <div style="background: rgba(13, 10, 26, 0.7); border-radius: var(--radius-md); padding: 24px; margin-bottom: 24px; border: 1px solid var(--surface-card-border);">
+        <div style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 6px;" id="result-student-name">Student Name</div>
+        <div style="font-size: 3.2rem; font-weight: 900; color: var(--accent-gold); font-family: var(--font-heading);" id="result-score">0 pts</div>
+        <div style="display: flex; justify-content: space-around; margin-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 16px;">
+          <div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">FINAL RANK</div>
+            <div style="font-size: 1.4rem; font-weight: 800; color: var(--accent-cyan);" id="result-rank">#1</div>
+          </div>
+          <div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">CORRECT ANSWERS</div>
+            <div style="font-size: 1.4rem; font-weight: 800; color: var(--success);" id="result-correct">0 / 0</div>
+          </div>
+          <div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">TOTAL SPEED</div>
+            <div style="font-size: 1.4rem; font-weight: 800; color: #fff;" id="result-speed">0s</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 14px; justify-content: center;">
+        <a href="leaderboard.html" class="btn btn-primary btn-block">
+          📊 View Full Leaderboard
+        </a>
+        <a href="index.html" class="btn btn-secondary btn-block">
+          🏠 Return Home
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Firebase Web SDK Compat Libraries -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+  <script src="config.js"></script>
+  <script src="store.js"></script>
+  <script src="leaderboard.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const pInfo = JSON.parse(sessionStorage.getItem('quiz_participant'));
+      if (!pInfo) return;
+
+      document.getElementById('result-student-name').textContent = `${pInfo.avatar || '🎓'} ${pInfo.name} (${pInfo.dept})`;
+
+      quizStore.subscribe((state) => {
+        const ranked = LeaderboardManager.getRankedParticipants(state.participants);
+        const myRankInfo = ranked.find(p => p.id === pInfo.id);
+
+        if (myRankInfo) {
+          document.getElementById('result-score').textContent = `${myRankInfo.score} pts`;
+          document.getElementById('result-rank').textContent = `#${myRankInfo.rank}`;
+          document.getElementById('result-speed').textContent = `${myRankInfo.totalSpeed}s`;
+
+          const totalQ = state.questions.length;
+          const correctCount = Object.values(myRankInfo.answers || {}).filter(a => a.correct).length;
+          document.getElementById('result-correct').textContent = `${correctCount} / ${totalQ}`;
+
+          if (myRankInfo.rank <= 3 && typeof confetti !== 'undefined') {
+            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

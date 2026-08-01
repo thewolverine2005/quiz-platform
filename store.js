@@ -137,7 +137,7 @@ class QuizStore {
   }
 
   // Update Main Room State (Start, Next, Pause, End)
-  updateState(updaterFn) {
+  async updateState(updaterFn) {
     if (typeof updaterFn === 'function') {
       this.state = updaterFn(this.state);
     } else {
@@ -149,13 +149,18 @@ class QuizStore {
     this.notifyListeners();
 
     // Push Room Meta Update to Firebase Cloud
-    if (this.isFirebaseReady && this.db) {
-      this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN).update({
-        status: this.state.status,
-        currentQuestionIndex: this.state.currentQuestionIndex,
-        questionStartTime: this.state.questionStartTime || null,
-        questions: this.state.questions
-      }).catch(err => console.error("Firestore room state update error:", err));
+    if (this.db) {
+      try {
+        await this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN).set({
+          status: this.state.status,
+          currentQuestionIndex: this.state.currentQuestionIndex,
+          questionStartTime: this.state.questionStartTime || null,
+          questions: this.state.questions,
+          pin: CONFIG.DEFAULT_ROOM_PIN
+        }, { merge: true });
+      } catch (err) {
+        console.error("Firestore room state update error:", err);
+      }
     }
   }
 
@@ -168,8 +173,8 @@ class QuizStore {
     return this.state.questions[this.state.currentQuestionIndex] || null;
   }
 
-  // Atomic Write for 500+ Students Registration
-  registerParticipant(participant) {
+  // Atomic Write for 500+ Students Registration (Async & Awaited)
+  async registerParticipant(participant) {
     const playerData = {
       id: participant.id,
       name: participant.name,
@@ -189,16 +194,20 @@ class QuizStore {
     });
 
     // Atomic Push to Firebase Firestore Sub-collection
-    if (this.isFirebaseReady && this.db) {
-      this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN)
-        .collection('participants').doc(participant.id)
-        .set(playerData)
-        .catch(err => console.error("Firestore register participant error:", err));
+    if (this.db) {
+      try {
+        await this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN)
+          .collection('participants').doc(participant.id)
+          .set(playerData, { merge: true });
+        console.log("✅ Student registered in Firebase Cloud Firestore!");
+      } catch (err) {
+        console.error("Firestore register participant error:", err);
+      }
     }
   }
 
-  // Atomic Write for Student Answer Submission (High Concurrent Scale)
-  submitAnswer(participantId, questionIndex, selectedOptionIndex, timeSpentSeconds) {
+  // Atomic Write for Student Answer Submission (Async & Awaited)
+  async submitAnswer(participantId, questionIndex, selectedOptionIndex, timeSpentSeconds) {
     const question = this.state.questions[questionIndex];
     if (!question) return;
 
@@ -235,11 +244,14 @@ class QuizStore {
     });
 
     // Atomic Write to Firebase Cloud Sub-collection
-    if (this.isFirebaseReady && this.db) {
-      this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN)
-        .collection('participants').doc(participantId)
-        .set(updatedPlayer, { merge: true })
-        .catch(err => console.error("Firestore submit answer error:", err));
+    if (this.db) {
+      try {
+        await this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN)
+          .collection('participants').doc(participantId)
+          .set(updatedPlayer, { merge: true });
+      } catch (err) {
+        console.error("Firestore submit answer error:", err);
+      }
     }
   }
 

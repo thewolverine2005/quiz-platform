@@ -8,20 +8,36 @@ const CONFIG = {
   ADMIN_PASSWORD: 'soham@3141',
   DEFAULT_TIME_LIMIT: 30, // seconds per question
 
-  // Free Firebase Firestore & Auth Configuration
-  // 1. Go to https://console.firebase.google.com/ and create a free project.
-  // 2. Create a Firestore Database in Test Mode.
-  // 3. Register a Web App in Firebase console and paste your keys below:
-  FIREBASE_CONFIG: {
-    apiKey: "YOUR_FIREBASE_API_KEY",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT_ID.appspot.com",
-    messagingSenderId: "YOUR_SENDER_ID",
-    appId: "YOUR_APP_ID"
+  // Firebase Live Cloud Config (Loaded from LocalStorage or config defaults)
+  getFirebaseConfig() {
+    const saved = localStorage.getItem('quiz_firebase_config');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.apiKey && !parsed.apiKey.includes('AIzaSyDemoKey')) {
+          return parsed;
+        }
+      } catch(e){}
+    }
+    return this.FIREBASE_CONFIG;
   },
 
-  // Sample Reusable Quiz Questions Dataset
+  setFirebaseConfig(cfg) {
+    localStorage.setItem('quiz_firebase_config', JSON.stringify(cfg));
+  },
+
+  // Live Production Firebase Firestore & Auth Configuration (quiz-33607)
+  FIREBASE_CONFIG: {
+    apiKey: "AIzaSyDkIPhXt_3sbm0ZV5YvNJ3IcGbY1EK1HrQ",
+    authDomain: "quiz-33607.firebaseapp.com",
+    projectId: "quiz-33607",
+    storageBucket: "quiz-33607.firebasestorage.app",
+    messagingSenderId: "867825401133",
+    appId: "1:867825401133:web:7f2e8254e84723fbafa7a4",
+    measurementId: "G-4PHWHQ4S33"
+  },
+
+  // Preset Quiz Questions Dataset
   PRESET_QUESTIONS: [
     {
       id: "q1",

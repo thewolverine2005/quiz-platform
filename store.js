@@ -1,5 +1,5 @@
 /* ==========================================================================
-   REAL-TIME DATA STORE ENGINE (Firestore + BroadcastChannel Fallback)
+   REAL-TIME DATA STORE ENGINE - FIREBASE CLOUD + LOCAL SYNC (500+ STUDENTS SCALE)
    ========================================================================== */
 
 class QuizStore {
@@ -11,6 +11,7 @@ class QuizStore {
 
     this.state = this.loadInitialState();
 
+    // Cross-tab broadcast listener for offline testing
     this.channel.onmessage = (event) => {
       if (event.data && event.data.type === 'STATE_UPDATE') {
         this.state = event.data.state;
@@ -30,6 +31,7 @@ class QuizStore {
       }
     });
 
+    // Initialize Firebase Firestore Cloud Connection
     this.initFirebase();
   }
 
@@ -59,22 +61,65 @@ class QuizStore {
   initFirebase() {
     if (typeof firebase !== 'undefined' && firebase.apps) {
       try {
-        if (!firebase.apps.length && CONFIG.FIREBASE_CONFIG.apiKey !== "YOUR_FIREBASE_API_KEY") {
-          firebase.initializeApp(CONFIG.FIREBASE_CONFIG);
+        const fbConfig = CONFIG.getFirebaseConfig();
+        if (fbConfig && fbConfig.apiKey && !fbConfig.apiKey.includes('YOUR_FIREBASE_API_KEY')) {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(fbConfig);
+          }
           this.db = firebase.firestore();
           this.isFirebaseReady = true;
 
+          console.log("🔥 Firebase Live Cloud Synced for Room:", CONFIG.DEFAULT_ROOM_PIN);
+
+          // 1. Listen to Room Metadata & Questions
           this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN)
             .onSnapshot((doc) => {
               if (doc.exists) {
-                this.state = doc.data();
+                const roomData = doc.data();
+                this.state = {
+                  ...this.state,
+                  status: roomData.status || 'LOBBY',
+                  currentQuestionIndex: roomData.currentQuestionIndex || 0,
+                  questionStartTime: roomData.questionStartTime || null,
+                  questions: roomData.questions || CONFIG.PRESET_QUESTIONS,
+                  pin: roomData.pin || CONFIG.DEFAULT_ROOM_PIN
+                };
                 this.saveToLocalStorage(this.state);
                 this.notifyListeners();
+              } else {
+                // Initialize room doc if missing
+                this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN).set({
+                  pin: CONFIG.DEFAULT_ROOM_PIN,
+                  status: 'LOBBY',
+                  currentQuestionIndex: 0,
+                  questionStartTime: null,
+                  questions: CONFIG.PRESET_QUESTIONS
+                });
               }
+            }, (error) => {
+              console.warn("Firestore Room Listener Warning:", error);
+            });
+
+          // 2. Listen to Sub-collection of Participants (Scaled for 500+ Live Students!)
+          this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN)
+            .collection('participants')
+            .onSnapshot((snapshot) => {
+              const updatedParticipants = {};
+              snapshot.forEach((doc) => {
+                updatedParticipants[doc.id] = doc.data();
+              });
+              this.state = {
+                ...this.state,
+                participants: updatedParticipants
+              };
+              this.saveToLocalStorage(this.state);
+              this.notifyListeners();
+            }, (error) => {
+              console.warn("Firestore Participants Listener Warning:", error);
             });
         }
       } catch (err) {
-        console.warn("Firebase not configured, using local real-time sync:", err);
+        console.warn("Firebase Cloud initialization fallback to local sync:", err);
       }
     }
   }
@@ -91,6 +136,7 @@ class QuizStore {
     this.listeners.forEach(cb => cb(this.state));
   }
 
+  // Update Main Room State (Start, Next, Pause, End)
   updateState(updaterFn) {
     if (typeof updaterFn === 'function') {
       this.state = updaterFn(this.state);
@@ -102,9 +148,14 @@ class QuizStore {
     this.channel.postMessage({ type: 'STATE_UPDATE', state: this.state });
     this.notifyListeners();
 
+    // Push Room Meta Update to Firebase Cloud
     if (this.isFirebaseReady && this.db) {
-      this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN).set(this.state)
-        .catch(err => console.error("Firestore sync error:", err));
+      this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN).update({
+        status: this.state.status,
+        currentQuestionIndex: this.state.currentQuestionIndex,
+        questionStartTime: this.state.questionStartTime || null,
+        questions: this.state.questions
+      }).catch(err => console.error("Firestore room state update error:", err));
     }
   }
 
@@ -117,52 +168,95 @@ class QuizStore {
     return this.state.questions[this.state.currentQuestionIndex] || null;
   }
 
+  // Atomic Write for 500+ Students Registration
   registerParticipant(participant) {
+    const playerData = {
+      id: participant.id,
+      name: participant.name,
+      roll: participant.roll,
+      dept: participant.dept,
+      avatar: participant.avatar || '🎓',
+      score: 0,
+      answers: {},
+      joinedAt: Date.now()
+    };
+
+    // Update Local State
     this.updateState((prev) => {
       const updatedParticipants = { ...prev.participants };
-      updatedParticipants[participant.id] = {
-        id: participant.id,
-        name: participant.name,
-        roll: participant.roll,
-        dept: participant.dept,
-        avatar: participant.avatar || '🎓',
-        score: 0,
-        answers: {},
-        joinedAt: Date.now()
-      };
+      updatedParticipants[participant.id] = playerData;
       return { ...prev, participants: updatedParticipants };
     });
+
+    // Atomic Push to Firebase Firestore Sub-collection
+    if (this.isFirebaseReady && this.db) {
+      this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN)
+        .collection('participants').doc(participant.id)
+        .set(playerData)
+        .catch(err => console.error("Firestore register participant error:", err));
+    }
   }
 
+  // Atomic Write for Student Answer Submission (High Concurrent Scale)
   submitAnswer(participantId, questionIndex, selectedOptionIndex, timeSpentSeconds) {
+    const question = this.state.questions[questionIndex];
+    if (!question) return;
+
+    const isCorrect = selectedOptionIndex === question.correctAnswer;
+    let pointsEarned = 0;
+    if (isCorrect) {
+      const timeLimit = question.timeLimit || 30;
+      const speedFactor = Math.max(0, (timeLimit - timeSpentSeconds) / timeLimit);
+      pointsEarned = Math.round(100 + (speedFactor * 900));
+    }
+
+    const player = this.state.participants[participantId] || { answers: {}, score: 0 };
+    const updatedAnswers = { ...(player.answers || {}) };
+    updatedAnswers[questionIndex] = {
+      selectedOption: selectedOptionIndex,
+      timeSpent: timeSpentSeconds,
+      correct: isCorrect,
+      score: pointsEarned
+    };
+
+    const newTotalScore = Object.values(updatedAnswers).reduce((sum, a) => sum + (a.score || 0), 0);
+
+    const updatedPlayer = {
+      ...player,
+      answers: updatedAnswers,
+      score: newTotalScore
+    };
+
+    // Update Local State
     this.updateState((prev) => {
-      const question = prev.questions[questionIndex];
-      if (!question) return prev;
-
-      const isCorrect = selectedOptionIndex === question.correctAnswer;
-
-      let pointsEarned = 0;
-      if (isCorrect) {
-        const timeLimit = question.timeLimit || 30;
-        const speedFactor = Math.max(0, (timeLimit - timeSpentSeconds) / timeLimit);
-        pointsEarned = Math.round(100 + (speedFactor * 900));
-      }
-
       const updatedParticipants = { ...prev.participants };
-      const player = updatedParticipants[participantId];
-      if (player) {
-        player.answers[questionIndex] = {
-          selectedOption: selectedOptionIndex,
-          timeSpent: timeSpentSeconds,
-          correct: isCorrect,
-          score: pointsEarned
-        };
-
-        player.score = Object.values(player.answers).reduce((sum, a) => sum + (a.score || 0), 0);
-      }
-
+      updatedParticipants[participantId] = updatedPlayer;
       return { ...prev, participants: updatedParticipants };
     });
+
+    // Atomic Write to Firebase Cloud Sub-collection
+    if (this.isFirebaseReady && this.db) {
+      this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN)
+        .collection('participants').doc(participantId)
+        .set(updatedPlayer, { merge: true })
+        .catch(err => console.error("Firestore submit answer error:", err));
+    }
+  }
+
+  // Kick Participant from Cloud and Local State
+  kickParticipantFromStore(participantId) {
+    this.updateState(prev => {
+      const updated = { ...prev.participants };
+      delete updated[participantId];
+      return { ...prev, participants: updated };
+    });
+
+    if (this.isFirebaseReady && this.db) {
+      this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN)
+        .collection('participants').doc(participantId)
+        .delete()
+        .catch(err => console.error("Firestore kick error:", err));
+    }
   }
 
   resetRoom() {
@@ -172,6 +266,14 @@ class QuizStore {
       questionStartTime: null,
       participants: {}
     });
+
+    // Delete participants sub-collection from Cloud
+    if (this.isFirebaseReady && this.db) {
+      this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN)
+        .collection('participants').get().then(snapshot => {
+          snapshot.forEach(doc => doc.ref.delete());
+        }).catch(err => console.error("Firestore reset error:", err));
+    }
   }
 }
 

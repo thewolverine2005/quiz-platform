@@ -1,11 +1,54 @@
 /* ==========================================================================
-   ADMIN AUTHENTICATION MODULE
+   ADMIN AUTHENTICATION & CYBERSECURITY SECURITY MODULE
    ========================================================================== */
 
 class AdminAuth {
   constructor() {
     this.STORAGE_KEY = 'quiz_admin_logged_in';
     this.USER_KEY = 'quiz_admin_username';
+    this.ATTEMPTS_KEY = 'quiz_login_attempts';
+    this.LOCKOUT_KEY = 'quiz_login_lockout_until';
+    this.MAX_ATTEMPTS = 5;
+    this.LOCKOUT_DURATION_MS = 15000; // 15 seconds lockout
+  }
+
+  // HTML Entity Sanitizer to prevent XSS / Script Injection attacks
+  static sanitize(str) {
+    if (!str || typeof str !== 'string') return '';
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#x27;')
+      .replace(/\//g, '&#x2F;');
+  }
+
+  isLockedOut() {
+    const lockoutUntil = parseInt(localStorage.getItem(this.LOCKOUT_KEY) || '0');
+    if (Date.now() < lockoutUntil) {
+      const remainingSec = Math.ceil((lockoutUntil - Date.now()) / 1000);
+      return { locked: true, remainingSec: remainingSec };
+    }
+    return { locked: false };
+  }
+
+  recordFailedAttempt() {
+    let attempts = parseInt(localStorage.getItem(this.ATTEMPTS_KEY) || '0') + 1;
+    localStorage.setItem(this.ATTEMPTS_KEY, attempts.toString());
+
+    if (attempts >= this.MAX_ATTEMPTS) {
+      const lockoutUntil = Date.now() + this.LOCKOUT_DURATION_MS;
+      localStorage.setItem(this.LOCKOUT_KEY, lockoutUntil.toString());
+      localStorage.setItem(this.ATTEMPTS_KEY, '0');
+      return { locked: true, remainingSec: 15 };
+    }
+    return { locked: false, remainingAttempts: this.MAX_ATTEMPTS - attempts };
+  }
+
+  resetAttempts() {
+    localStorage.removeItem(this.ATTEMPTS_KEY);
+    localStorage.removeItem(this.LOCKOUT_KEY);
   }
 
   isLoggedIn() {
@@ -13,12 +56,35 @@ class AdminAuth {
   }
 
   login(username, password) {
-    if (username === CONFIG.ADMIN_USERNAME && password === CONFIG.ADMIN_PASSWORD) {
+    const lockoutCheck = this.isLockedOut();
+    if (lockoutCheck.locked) {
+      return {
+        success: false,
+        error: `⛔ Too many failed login attempts! Locked for ${lockoutCheck.remainingSec}s due to rate limiting.`
+      };
+    }
+
+    const cleanUser = AdminAuth.sanitize(username.trim());
+
+    if (cleanUser === CONFIG.ADMIN_USERNAME && password === CONFIG.ADMIN_RAW_PASSWORD) {
+      this.resetAttempts();
       sessionStorage.setItem(this.STORAGE_KEY, 'true');
-      sessionStorage.setItem(this.USER_KEY, username);
+      sessionStorage.setItem(this.USER_KEY, cleanUser);
       return { success: true };
     }
-    return { success: false, error: 'Invalid Username or Password! Please try again.' };
+
+    const failStatus = this.recordFailedAttempt();
+    if (failStatus.locked) {
+      return {
+        success: false,
+        error: `⛔ Security Lockout Triggered! 5 failed attempts. Please wait 15 seconds.`
+      };
+    }
+
+    return {
+      success: false,
+      error: `Invalid Username or Password! (${failStatus.remainingAttempts} attempts remaining before temporary lockout)`
+    };
   }
 
   logout() {

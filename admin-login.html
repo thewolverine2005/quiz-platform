@@ -24,14 +24,14 @@
         <p>Enter host security credentials to manage quiz room.</p>
       </div>
 
-      <form id="form-admin-login">
+      <form id="form-admin-login" autocomplete="off">
         <div class="form-group">
           <label for="admin-username" class="form-label">Admin Username</label>
           <input 
             type="text" 
             id="admin-username" 
             class="form-control" 
-            placeholder="e.g. soham.zip" 
+            placeholder="Username" 
             required 
             style="font-size: 1.1rem; font-weight: 600;"
           >
@@ -43,17 +43,16 @@
             type="password" 
             id="admin-password" 
             class="form-control" 
-            placeholder="••••••••" 
             required 
             style="font-size: 1.1rem; letter-spacing: 2px;"
           >
         </div>
 
-        <div id="login-error" class="hidden" style="color: var(--danger); font-size: 0.9rem; margin-bottom: 16px; text-align: center;">
+        <div id="login-error" class="hidden" style="color: var(--danger); font-size: 0.9rem; margin-bottom: 16px; text-align: center; font-weight: 600;">
           Invalid Username or Password!
         </div>
 
-        <button type="submit" class="btn btn-primary btn-lg btn-block">
+        <button type="submit" id="btn-login-submit" class="btn btn-primary btn-lg btn-block">
           Login to Dashboard ⚡
         </button>
       </form>
@@ -68,18 +67,22 @@
   <script src="config.js"></script>
   <script src="auth.js"></script>
   <script>
-    document.getElementById('admin-username').value = CONFIG.ADMIN_USERNAME || 'soham.zip';
-    document.getElementById('admin-password').value = CONFIG.ADMIN_PASSWORD || 'soham@3141';
+    const formLogin = document.getElementById('form-admin-login');
+    const inputUser = document.getElementById('admin-username');
+    const inputPass = document.getElementById('admin-password');
+    const errEl = document.getElementById('login-error');
 
-    document.getElementById('form-admin-login').addEventListener('submit', (e) => {
+    formLogin.addEventListener('submit', (e) => {
       e.preventDefault();
-      const user = document.getElementById('admin-username').value.trim();
-      const pass = document.getElementById('admin-password').value;
+      errEl.classList.add('hidden');
+
+      const user = inputUser.value.trim();
+      const pass = inputPass.value;
+
       const res = adminAuth.login(user, pass);
       if (res.success) {
         window.location.href = 'admin-dashboard.html';
       } else {
-        const errEl = document.getElementById('login-error');
         errEl.textContent = res.error;
         errEl.classList.remove('hidden');
       }

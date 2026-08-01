@@ -98,6 +98,9 @@ class QuizStore {
               }
             }, (error) => {
               console.warn("Firestore Room Listener Warning:", error);
+              if (error.code === 'permission-denied') {
+                console.error("🔒 FIRESTORE RULES ARE LOCKED! Go to https://console.firebase.google.com/project/quiz-33607/firestore/rules and set allow read, write: if true;");
+              }
             });
 
           // 2. Listen to Sub-collection of Participants (Scaled for 500+ Live Students!)
@@ -116,6 +119,9 @@ class QuizStore {
               this.notifyListeners();
             }, (error) => {
               console.warn("Firestore Participants Listener Warning:", error);
+              if (error.code === 'permission-denied') {
+                console.error("🔒 FIRESTORE RULES ARE LOCKED! Enable read/write in Firebase Console.");
+              }
             });
         }
       } catch (err) {
@@ -178,7 +184,7 @@ class QuizStore {
     const playerData = {
       id: participant.id,
       name: participant.name,
-      roll: participant.roll,
+      hometown: participant.hometown || participant.roll || 'N/A',
       dept: participant.dept,
       avatar: participant.avatar || '🎓',
       score: 0,

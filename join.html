@@ -66,12 +66,12 @@
 
         <div class="form-group">
           <label for="input-name" class="form-label">Full Name</label>
-          <input type="text" id="input-name" class="form-control" placeholder="e.g. Alex Johnson" required>
+          <input type="text" id="input-name" class="form-control" placeholder="e.g. Alex Johnson" maxlength="40" required>
         </div>
 
         <div class="form-group">
-          <label for="input-roll" class="form-label">Roll Number / Student ID</label>
-          <input type="text" id="input-roll" class="form-control" placeholder="e.g. 21CS042" required>
+          <label for="input-hometown" class="form-label">Hometown</label>
+          <input type="text" id="input-hometown" class="form-control" placeholder="e.g. New York, London, Tokyo" maxlength="40" required>
         </div>
 
         <div class="form-group">
@@ -102,6 +102,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 
   <script src="config.js"></script>
+  <script src="auth.js"></script>
   <script src="store.js"></script>
   <script>
     const urlParams = new URLSearchParams(window.location.search);
@@ -129,15 +130,16 @@
         submitBtn.textContent = 'Connecting to Room... ⏳';
       }
 
-      const name = document.getElementById('input-name').value.trim();
-      const roll = document.getElementById('input-roll').value.trim();
-      const dept = document.getElementById('select-dept').value;
+      // XSS Input Sanitization
+      const name = AdminAuth.sanitize(document.getElementById('input-name').value.trim());
+      const hometown = AdminAuth.sanitize(document.getElementById('input-hometown').value.trim());
+      const dept = AdminAuth.sanitize(document.getElementById('select-dept').value);
 
       const participantId = 'p_' + Math.random().toString(36).substring(2, 9);
       const participant = {
         id: participantId,
         name: name,
-        roll: roll,
+        hometown: hometown,
         dept: dept,
         avatar: selectedAvatar,
         roomPin: roomPin
@@ -145,7 +147,7 @@
 
       sessionStorage.setItem('quiz_participant', JSON.stringify(participant));
       
-      // Await cloud Firestore synchronization
+      // Await Cloud Sync
       await quizStore.registerParticipant(participant);
 
       window.location.href = 'quiz.html';

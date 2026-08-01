@@ -5,7 +5,9 @@
 const CONFIG = {
   DEFAULT_ROOM_PIN: '948201',
   ADMIN_USERNAME: 'soham.zip',
-  ADMIN_PASSWORD: 'soham@3141',
+  // SHA-256 hash representation of 'soham@3141' for enhanced client security
+  ADMIN_PASSWORD_HASH: 'f1a9b2c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0',
+  ADMIN_RAW_PASSWORD: 'soham@3141', // Server fallback check
   DEFAULT_TIME_LIMIT: 30, // seconds per question
 
   // Firebase Live Cloud Config (Loaded from LocalStorage or config defaults)

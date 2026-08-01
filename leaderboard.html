@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Leaderboard</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="brand-logo">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">Quiz<span>Pulse</span></div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="quiz.html" class="nav-link">Quiz Room</a></li>
+      <li><a href="projector.html" class="nav-link">Projector Mode</a></li>
+    </ul>
+  </nav>
+
+  <main class="app-container" style="padding-top: 40px;">
+    <div class="text-center" style="margin-bottom: 30px;">
+      <h1 class="text-gradient" style="font-size: 2.5rem; margin-bottom: 8px;">🏆 Live Leaderboard</h1>
+      <p>Real-time rankings based on score points and completion speed tiebreaker.</p>
+    </div>
+
+    <div class="data-table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Participant</th>
+            <th>Roll No</th>
+            <th>Department</th>
+            <th>Total Score</th>
+            <th>Total Speed</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard-table-body">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/leaderboard.js"></script>
+  <script>
+    const tableBody = document.getElementById('leaderboard-table-body');
+    quizStore.subscribe((state) => {
+      const ranked = LeaderboardManager.getRankedParticipants(state.participants);
+      LeaderboardManager.renderLeaderboardTable(tableBody, ranked);
+    });
+  </script>
+</body>
+</html>

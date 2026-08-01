@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Quiz Platform - College Events & Hackathons</title>
+  <meta name="description" content="A reusable, real-time Kahoot-style quiz platform for college events, technical competitions, hackathons, and orientations.">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/quiz.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="index.html" class="brand-logo">
+      <div class="brand-icon">⚡</div>
+      <div class="brand-text">Quiz<span>Pulse</span></div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="join.html" class="nav-link">Join Quiz</a></li>
+      <li><a href="projector.html" class="nav-link">Projector Mode</a></li>
+      <li><a href="admin/login.html" class="nav-link">Admin Portal</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero Section -->
+  <main class="app-container center-wrapper">
+    <div class="glass-card text-center" style="max-width: 650px; width: 100%;">
+      <div style="font-size: 3.5rem; margin-bottom: 16px;" class="pulse-glow">🏆</div>
+      <h1 class="text-gradient" style="font-size: 2.8rem; margin-bottom: 12px;">Live College Quiz Platform</h1>
+      <p style="font-size: 1.1rem; margin-bottom: 30px;">
+        Real-time interactive quizzes for Orientations, Hackathons, Tech Fests, and Coding Competitions.
+      </p>
+
+      <!-- Room PIN Entry Form -->
+      <form id="form-join-pin" action="join.html" method="GET" style="margin-bottom: 30px;">
+        <div class="form-group" style="max-width: 360px; margin: 0 auto 20px auto;">
+          <input 
+            type="text" 
+            id="pin-input" 
+            name="pin" 
+            class="form-control text-center" 
+            placeholder="ENTER 6-DIGIT PIN" 
+            maxlength="6" 
+            required 
+            style="font-size: 1.6rem; letter-spacing: 6px; font-weight: 800; font-family: var(--font-heading);"
+          >
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block" style="max-width: 360px; margin: 0 auto;">
+          Join Quiz Room 🚀
+        </button>
+      </form>
+
+      <!-- Action Shortcuts & Camera QR Scanner -->
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px;">
+        <button type="button" id="btn-open-scanner" class="btn btn-accent btn-block" style="max-width: 360px;">
+          📷 Scan QR with Camera
+        </button>
+      </div>
+
+      <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; border-top: 1px solid var(--surface-glass-border); padding-top: 24px;">
+        <a href="projector.html" class="btn btn-secondary btn-sm">
+          📺 Open Projector Mode
+        </a>
+        <a href="admin/login.html" class="btn btn-secondary btn-sm">
+          🔐 Host / Admin Login (soham.zip)
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Camera QR Scanner Modal -->
+  <div id="qr-modal" class="modal-overlay">
+    <div class="modal-container solid-card text-center" style="max-width: 440px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3>📷 Scan Room QR Code</h3>
+        <button id="btn-close-scanner" class="btn btn-sm btn-secondary">✕</button>
+      </div>
+      <div id="qr-reader" style="width: 100%; border-radius: 12px; overflow: hidden; background: #000; min-height: 250px;"></div>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 12px;">
+        Point your camera at the Projector screen QR code to join automatically.
+      </p>
+    </div>
+  </div>
+
+  <!-- Firebase Web SDK Compat Libraries -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+  <!-- HTML5 QR Code Camera Scanner -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    // Pre-fill default PIN if available
+    document.getElementById('pin-input').value = CONFIG.DEFAULT_ROOM_PIN;
+
+    // QR Camera Scanner Logic
+    let html5QrCode = null;
+    const qrModal = document.getElementById('qr-modal');
+    const btnOpenScanner = document.getElementById('btn-open-scanner');
+    const btnCloseScanner = document.getElementById('btn-close-scanner');
+
+    if (btnOpenScanner) {
+      btnOpenScanner.addEventListener('click', () => {
+        qrModal.classList.add('active');
+        startCameraScanner();
+      });
+    }
+
+    if (btnCloseScanner) {
+      btnCloseScanner.addEventListener('click', stopCameraScanner);
+    }
+
+    function startCameraScanner() {
+      if (typeof Html5Qrcode !== 'undefined') {
+        html5QrCode = new Html5Qrcode("qr-reader");
+        html5QrCode.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          (decodedText) => {
+            stopCameraScanner();
+            // Handle scanned text URL or PIN code
+            try {
+              if (decodedText.includes('pin=')) {
+                window.location.href = decodedText;
+              } else {
+                const pin = decodedText.trim();
+                window.location.href = `join.html?pin=${encodeURIComponent(pin)}`;
+              }
+            } catch(e) {
+              window.location.href = `join.html?pin=${CONFIG.DEFAULT_ROOM_PIN}`;
+            }
+          },
+          (errorMessage) => {
+            // Ignore frame decode errors
+          }
+        ).catch(err => {
+          document.getElementById('qr-reader').innerHTML = `
+            <div style="padding: 30px; color: var(--warning);">
+              Camera permission denied or camera not found.<br><br>Please enter 6-digit PIN manually.
+            </div>`;
+        });
+      }
+    }
+
+    function stopCameraScanner() {
+      if (html5QrCode && html5QrCode.isScanning) {
+        html5QrCode.stop().then(() => {
+          html5QrCode.clear();
+          qrModal.classList.remove('active');
+        }).catch(err => {
+          qrModal.classList.remove('active');
+        });
+      } else {
+        qrModal.classList.remove('active');
+      }
+    }
+  </script>
+</body>
+</html>

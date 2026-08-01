@@ -131,7 +131,7 @@ document.addEventListener('DOMContentLoaded', () => {
     );
   }
 
-  function handleOptionClick(optionIdx, question) {
+  async function handleOptionClick(optionIdx, question) {
     if (hasSubmittedForCurrent) return;
     hasSubmittedForCurrent = true;
     quizTimer.stop();
@@ -146,16 +146,16 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    quizStore.submitAnswer(participantData.id, currentQuestionIndex, optionIdx, timeSpentSeconds);
+    await quizStore.submitAnswer(participantData.id, currentQuestionIndex, optionIdx, timeSpentSeconds);
     showLockedFeedback("Answer Locked! Waiting for host to advance...");
   }
 
-  function handleTimeExpired() {
+  async function handleTimeExpired() {
     hasSubmittedForCurrent = true;
     const buttons = optionsGridEl.querySelectorAll('.option-btn');
     buttons.forEach(btn => btn.disabled = true);
 
-    quizStore.submitAnswer(participantData.id, currentQuestionIndex, -1, CONFIG.DEFAULT_TIME_LIMIT);
+    await quizStore.submitAnswer(participantData.id, currentQuestionIndex, -1, CONFIG.DEFAULT_TIME_LIMIT);
     showLockedFeedback("⏰ Time Expired! Answer locked.");
   }
 

@@ -121,8 +121,14 @@
       });
     });
 
-    document.getElementById('form-participant-join').addEventListener('submit', (e) => {
+    document.getElementById('form-participant-join').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Connecting to Room... ⏳';
+      }
+
       const name = document.getElementById('input-name').value.trim();
       const roll = document.getElementById('input-roll').value.trim();
       const dept = document.getElementById('select-dept').value;
@@ -138,7 +144,10 @@
       };
 
       sessionStorage.setItem('quiz_participant', JSON.stringify(participant));
-      quizStore.registerParticipant(participant);
+      
+      // Await cloud Firestore synchronization
+      await quizStore.registerParticipant(participant);
+
       window.location.href = 'quiz.html';
     });
   </script>

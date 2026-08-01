@@ -305,14 +305,57 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.kickParticipant = function(playerId) {
     if (confirm('Remove this participant from the room?')) {
-      quizStore.updateState(prev => {
-        const updated = { ...prev.participants };
-        delete updated[playerId];
-        return { ...prev, participants: updated };
-      });
+      quizStore.kickParticipantFromStore(playerId);
       showToast('Participant kicked', 'warning');
     }
   };
+
+  // Firebase Config Modal Logic
+  const btnFirebaseConfig = document.getElementById('btn-firebase-config');
+  const firebaseModal = document.getElementById('firebase-modal');
+  const btnCloseFbModal = document.getElementById('btn-close-fb-modal');
+  const formFirebaseConfig = document.getElementById('form-firebase-config');
+
+  if (btnFirebaseConfig) {
+    btnFirebaseConfig.addEventListener('click', () => {
+      const cfg = CONFIG.getFirebaseConfig();
+      if (document.getElementById('fb-api-key')) document.getElementById('fb-api-key').value = cfg.apiKey || '';
+      if (document.getElementById('fb-auth-domain')) document.getElementById('fb-auth-domain').value = cfg.authDomain || '';
+      if (document.getElementById('fb-project-id')) document.getElementById('fb-project-id').value = cfg.projectId || '';
+      if (document.getElementById('fb-app-id')) document.getElementById('fb-app-id').value = cfg.appId || '';
+      if (firebaseModal) firebaseModal.classList.add('active');
+    });
+  }
+
+  if (btnCloseFbModal) {
+    btnCloseFbModal.addEventListener('click', () => {
+      if (firebaseModal) firebaseModal.classList.remove('active');
+    });
+  }
+
+  if (formFirebaseConfig) {
+    formFirebaseConfig.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const apiKey = document.getElementById('fb-api-key').value.trim();
+      const authDomain = document.getElementById('fb-auth-domain').value.trim();
+      const projectId = document.getElementById('fb-project-id').value.trim();
+      const appId = document.getElementById('fb-app-id').value.trim();
+
+      const newCfg = {
+        apiKey: apiKey,
+        authDomain: authDomain || `${projectId}.firebaseapp.com`,
+        projectId: projectId,
+        storageBucket: `${projectId}.appspot.com`,
+        messagingSenderId: "1234567890",
+        appId: appId
+      };
+
+      CONFIG.setFirebaseConfig(newCfg);
+      if (firebaseModal) firebaseModal.classList.remove('active');
+      showToast('🔥 Firebase Live Cloud Settings Saved! Reloading...', 'success');
+      setTimeout(() => location.reload(), 1500);
+    });
+  }
 
   function showToast(message, type = 'info') {
     let container = document.getElementById('toast-container');

@@ -1,5 +1,6 @@
 /* ==========================================================================
    PARTICIPANT QUIZ CONTROLLER & ANTI-CHEAT MONITOR
+   Per-Participant Guaranteed Timer & Progression Engine
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -25,10 +26,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnSoundToggle = document.getElementById('btn-sound-toggle');
   const btnSubmitAnswer = document.getElementById('btn-submit-answer');
 
-  let currentQuestionIndex = -1;
+  // Per-Participant Progression State
+  let localQuestionIndex = 0;
   let questionStartTime = 0;
   let activeStateStatus = 'LOBBY';
   let isParticipantEliminated = false;
+  let isQuizRendered = false;
 
   let currentSelectedOption = -1;
   let lastSelectionTimeSpent = 30;
@@ -127,6 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (state.status === 'LOBBY') {
+      isQuizRendered = false;
       if (waitingScreen && !isParticipantEliminated) {
         waitingScreen.classList.remove('hidden');
         waitingScreen.className = 'glass-card text-center';
@@ -150,27 +154,43 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (!isParticipantEliminated) {
+    if ((state.status === 'ACTIVE' || state.status === 'PAUSED') && !isParticipantEliminated) {
       if (waitingScreen) waitingScreen.classList.add('hidden');
       if (quizScreen) quizScreen.classList.remove('hidden');
 
-      if (currentQuestionIndex !== state.currentQuestionIndex) {
-        currentQuestionIndex = state.currentQuestionIndex;
-        currentSelectedOption = -1;
-        lastSelectionTimeSpent = 30;
-        renderQuestion(state);
+      // Initialize quiz on user screen when room becomes active
+      if (!isQuizRendered) {
+        isQuizRendered = true;
+        // Determine existing answered progress for this player
+        if (player && player.answers) {
+          const answeredCount = Object.keys(player.answers).length;
+          localQuestionIndex = answeredCount;
+        } else {
+          localQuestionIndex = 0;
+        }
+        renderCurrentLocalQuestion(state);
       }
     }
   });
 
-  function renderQuestion(state) {
-    const question = state.questions[currentQuestionIndex];
+  function renderCurrentLocalQuestion(state) {
+    const questions = state.questions || CONFIG.PRESET_QUESTIONS;
+    const totalQ = questions.length;
+
+    if (localQuestionIndex >= totalQ) {
+      window.location.href = 'result.html';
+      return;
+    }
+
+    const question = questions[localQuestionIndex];
     if (!question) return;
 
+    // Reset local selection state for this question
+    currentSelectedOption = -1;
+    lastSelectionTimeSpent = 30;
     questionStartTime = Date.now();
 
-    const totalQ = state.questions.length;
-    questionNumberEl.textContent = `Question ${currentQuestionIndex + 1}`;
+    questionNumberEl.textContent = `Question ${localQuestionIndex + 1}`;
     questionCategoryEl.textContent = question.category || 'General Quiz';
     
     // Render visual graphic icon if present
@@ -193,8 +213,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     questionTextEl.textContent = question.question;
 
-    progressTextEl.textContent = `${currentQuestionIndex + 1} / ${totalQ}`;
-    progressFillEl.style.width = `${((currentQuestionIndex + 1) / totalQ) * 100}%`;
+    progressTextEl.textContent = `${localQuestionIndex + 1} / ${totalQ}`;
+    progressFillEl.style.width = `${((localQuestionIndex + 1) / totalQ) * 100}%`;
 
     if (btnSubmitAnswer) {
       btnSubmitAnswer.disabled = true;
@@ -203,14 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     lockedFeedbackEl.classList.add('hidden');
 
-    const player = state.participants[participantData.id];
-    const prevAnswer = player && player.answers ? player.answers[currentQuestionIndex] : null;
-
     optionsGridEl.innerHTML = '';
-
-    if (prevAnswer) {
-      currentSelectedOption = prevAnswer.selectedOption;
-    }
 
     question.options.forEach((optText, idx) => {
       const btn = document.createElement('button');
@@ -218,16 +231,13 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.className = `option-btn ${meta.class}`;
       btn.innerHTML = `<span class="option-shape">${meta.shape}</span> ${optText}`;
 
-      if (currentSelectedOption === idx) {
-        btn.classList.add('selected');
-      }
-
       // Allow option switching while timer is ticking!
       btn.addEventListener('click', () => handleOptionSwitch(idx, question));
 
       optionsGridEl.appendChild(btn);
     });
 
+    // Start 30-second timer for this question on participant's screen
     startTimer(question.timeLimit || CONFIG.DEFAULT_TIME_LIMIT);
   }
 
@@ -297,11 +307,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const buttons = optionsGridEl.querySelectorAll('.option-btn');
     buttons.forEach(btn => btn.disabled = true);
 
-    await quizStore.submitAnswer(participantData.id, currentQuestionIndex, currentSelectedOption, lastSelectionTimeSpent);
-    await quizStore.nextQuestion();
+    // Save student answer to store
+    await quizStore.submitAnswer(participantData.id, localQuestionIndex, currentSelectedOption, lastSelectionTimeSpent);
+
+    // Advance to next question on THIS participant's screen
+    advanceToNextLocalQuestion();
   }
 
   async function handleTimeExpired() {
+    quizTimer.stop();
     QuizSoundManager.playTimeUp();
 
     if (btnSubmitAnswer) {
@@ -314,7 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Finalize submission on timer expiry
     const timeSpent = currentSelectedOption >= 0 ? lastSelectionTimeSpent : CONFIG.DEFAULT_TIME_LIMIT;
-    await quizStore.submitAnswer(participantData.id, currentQuestionIndex, currentSelectedOption, timeSpent);
+    await quizStore.submitAnswer(participantData.id, localQuestionIndex, currentSelectedOption, timeSpent);
 
     if (currentSelectedOption === -1) {
       showLockedFeedback("⏰ Time Expired! No option selected (0 pts credited). Advancing...");
@@ -322,8 +336,24 @@ document.addEventListener('DOMContentLoaded', () => {
       showLockedFeedback("⏰ Time Expired! Selected option submitted. Advancing...");
     }
 
-    // Auto-advance question seamlessly!
-    await quizStore.nextQuestion();
+    // Advance to next question on THIS participant's screen
+    advanceToNextLocalQuestion();
+  }
+
+  function advanceToNextLocalQuestion() {
+    localQuestionIndex++;
+    const state = quizStore.getRoomState();
+    const totalQ = (state.questions || CONFIG.PRESET_QUESTIONS).length;
+
+    if (localQuestionIndex < totalQ) {
+      setTimeout(() => {
+        renderCurrentLocalQuestion(state);
+      }, 500);
+    } else {
+      setTimeout(() => {
+        window.location.href = 'result.html';
+      }, 500);
+    }
   }
 
   function showLockedFeedback(msg) {

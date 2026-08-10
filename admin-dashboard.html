@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Control Dashboard - QuizPulse</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <title>Admin Dashboard - IT QUIZZER</title>
   <link rel="stylesheet" href="main.css">
   <link rel="stylesheet" href="admin.css">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -15,8 +18,12 @@
     <!-- Admin Sidebar Nav -->
     <aside class="admin-sidebar">
       <a href="index.html" class="brand-logo" style="margin-bottom: 20px;">
-        <div class="brand-icon">⚡</div>
-        <div class="brand-text">Quiz<span>Admin</span></div>
+        <div class="brand-icon-svg">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+        </div>
+        <div class="brand-text">IT<span>Admin</span></div>
       </a>
 
       <ul class="admin-nav">
@@ -29,8 +36,11 @@
         <li class="admin-nav-item">
           <a href="#" data-target="section-participants">👥 Live Participants</a>
         </li>
+        <li class="admin-nav-item">
+          <a id="nav-about-btn" style="color: var(--accent-cyan);">⚡ About Creator</a>
+        </li>
         <li class="admin-nav-item" style="margin-top: auto;">
-          <a href="projector.html" target="_blank" style="color: var(--accent-cyan);">📺 Open Projector</a>
+          <a href="projector.html" target="_blank" style="color: var(--accent-gold);">📺 Open Stage Display</a>
         </li>
         <li class="admin-nav-item">
           <a href="#" onclick="adminAuth.logout(); return false;" style="color: var(--danger);">🚪 Logout</a>
@@ -55,7 +65,7 @@
           <div class="stat-icon">❓</div>
           <div class="stat-info">
             <h4>Questions Loaded</h4>
-            <div id="stat-questions" class="stat-value">8</div>
+            <div id="stat-questions" class="stat-value">35</div>
           </div>
         </div>
 
@@ -83,7 +93,7 @@
           <button id="btn-next-q" class="btn btn-primary" disabled>⏭ Next Question</button>
           <button id="btn-pause-quiz" class="btn btn-secondary" disabled>⏸ Pause</button>
           <button id="btn-end-quiz" class="btn btn-danger" disabled>⏹ End Quiz</button>
-          <button id="btn-projector-qr" class="btn btn-accent">📺 Fullscreen Join QR</button>
+          <button id="btn-projector-qr" class="btn btn-accent">📺 Stage Join QR</button>
           <button id="btn-reset-quiz" class="btn btn-secondary">🔄 Reset Room</button>
           <button id="btn-export-excel" class="btn btn-secondary">📥 Export Excel</button>
           <button id="btn-firebase-config" class="btn btn-secondary">🔥 Firebase Settings</button>
@@ -92,11 +102,12 @@
 
       <!-- SECTION 1: ROOM CONTROLS & LIVE MONITOR -->
       <section id="section-controls" class="admin-section">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
           <h3 style="font-size: 1.4rem;">Live Participant Rankings</h3>
-          <span class="badge badge-primary" title="Tie-Breaker Rules: 1. Score -> 2. Completion Speed -> 3. Correct Count -> 4. Join Time">
-            ⚖️ Automated Tie-Breaker Active
-          </span>
+          <div style="display: flex; gap: 8px;">
+            <span class="badge badge-warning">⚡ Speed Bonus Active (<15s)</span>
+            <span class="badge badge-danger">🛡️ Anti-Cheat Active</span>
+          </div>
         </div>
         <div class="data-table-container">
           <table class="data-table">
@@ -119,7 +130,7 @@
 
       <!-- SECTION 2: QUESTION BANK MANAGEMENT -->
       <section id="section-questions" class="admin-section hidden">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
           <h3>Question Bank Manager</h3>
           <button id="btn-add-question" class="btn btn-primary btn-sm">➕ Add New Question</button>
         </div>
@@ -202,6 +213,43 @@
     </div>
   </div>
 
+  <!-- About Creator & Platform Modal -->
+  <div id="about-modal" class="modal-overlay">
+    <div class="modal-container solid-card text-center" style="max-width: 500px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="brand-icon-svg" style="width: 32px; height: 32px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <h3 style="font-size: 1.3rem;">About IT QUIZZER</h3>
+        </div>
+        <button id="btn-close-about-modal" class="btn btn-sm btn-secondary">✕</button>
+      </div>
+
+      <div style="font-size: 3.5rem; margin-bottom: 12px;">⚡</div>
+      <h2 style="font-size: 1.8rem; margin-bottom: 6px; font-family: var(--font-heading);">IT QUIZZER</h2>
+      <p style="font-size: 0.95rem; color: var(--accent-gold); font-weight: 700; margin-bottom: 16px;">Real-Time Competition Engine</p>
+
+      <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.6;">
+        Built for College Orientations, Technical Competitions, Hackathons, and Code Quizzes with zero-latency cloud sync, fair-play anti-cheat, and dynamic speed bonuses.
+      </p>
+
+      <div style="background: rgba(8, 12, 20, 0.6); border: 1px solid var(--surface-card-border); border-radius: var(--radius-md); padding: 16px; margin-bottom: 24px;">
+        <div style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">Created & Maintained By</div>
+        <div style="font-size: 1.2rem; font-weight: 800; color: #fff;">Soham</div>
+      </div>
+
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <a href="https://instagram.com/soham.zip" target="_blank" rel="noopener" class="btn btn-instagram btn-block" style="max-width: 200px;">
+          📸 Instagram
+        </a>
+        <a href="https://linkedin.com/in/soham-zip" target="_blank" rel="noopener" class="btn btn-linkedin btn-block" style="max-width: 200px;">
+          💼 LinkedIn
+        </a>
+      </div>
+    </div>
+  </div>
+
   <!-- FIREBASE CONFIGURATION MODAL -->
   <div id="firebase-modal" class="modal-overlay">
     <div class="modal-container solid-card">
@@ -234,22 +282,22 @@
 
   <!-- FULLSCREEN AUDITORIUM PROJECTOR JOIN MODAL -->
   <div id="projector-qr-modal" class="modal-overlay">
-    <div class="modal-container solid-card text-center" style="max-width: 550px; padding: 40px;">
+    <div class="modal-container solid-card text-center" style="max-width: 550px; padding: 30px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
         <h3>📺 Auditorium Join Display</h3>
         <button id="btn-close-proj-modal" class="btn btn-sm btn-secondary">✕</button>
       </div>
 
-      <div style="background: rgba(124, 77, 255, 0.15); border: 2px dashed var(--primary); padding: 14px; border-radius: var(--radius-md); margin-bottom: 24px;">
+      <div style="background: rgba(37, 99, 235, 0.15); border: 2px dashed var(--primary); padding: 14px; border-radius: var(--radius-md); margin-bottom: 20px;">
         <div style="font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px;">JOIN ROOM WITH 6-DIGIT PIN</div>
         <div style="font-family: var(--font-heading); font-size: 2.8rem; font-weight: 900; color: var(--accent-gold); letter-spacing: 6px;">948201</div>
       </div>
 
-      <div style="background: #fff; padding: 16px; border-radius: 16px; display: inline-block; box-shadow: 0 0 40px rgba(124, 77, 255, 0.5); margin-bottom: 24px;">
+      <div style="background: #fff; padding: 16px; border-radius: 16px; display: inline-block; box-shadow: 0 0 40px rgba(37, 99, 235, 0.4); margin-bottom: 20px;">
         <div id="dashboard-qr-container"></div>
       </div>
 
-      <h3 style="font-size: 1.4rem; margin-bottom: 16px;">Scan to Join Live Competition!</h3>
+      <h3 style="font-size: 1.3rem; margin-bottom: 16px;">Scan to Join Live Competition!</h3>
 
       <div style="display: flex; gap: 12px; justify-content: center;">
         <a href="projector.html" target="_blank" class="btn btn-accent btn-block">
@@ -272,5 +320,17 @@
   <script src="auth.js"></script>
   <script src="leaderboard.js"></script>
   <script src="admin.js"></script>
+  <script>
+    const aboutModal = document.getElementById('about-modal');
+    const navAboutBtn = document.getElementById('nav-about-btn');
+    const btnCloseAboutModal = document.getElementById('btn-close-about-modal');
+
+    if (navAboutBtn) {
+      navAboutBtn.addEventListener('click', () => aboutModal.classList.add('active'));
+    }
+    if (btnCloseAboutModal) {
+      btnCloseAboutModal.addEventListener('click', () => aboutModal.classList.remove('active'));
+    }
+  </script>
 </body>
 </html>

@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quiz Results & Performance Summary</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <title>Results & Performance - IT QUIZZER</title>
   <link rel="stylesheet" href="main.css">
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 </head>
@@ -11,9 +14,16 @@
 
   <nav class="navbar">
     <a href="index.html" class="brand-logo">
-      <div class="brand-icon">⚡</div>
-      <div class="brand-text">Quiz<span>Pulse</span></div>
+      <div class="brand-icon-svg">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+      </div>
+      <div class="brand-text">IT<span>QUIZZER</span></div>
     </a>
+    <ul class="nav-links">
+      <li><a id="nav-about-btn" class="nav-link">About Creator</a></li>
+    </ul>
   </nav>
 
   <main class="app-container center-wrapper">
@@ -22,10 +32,12 @@
       <h1 id="result-heading" class="text-gradient" style="font-size: 2.4rem; margin-bottom: 8px;">Quiz Completed!</h1>
       <p style="margin-bottom: 24px;">Here is your overall performance breakdown.</p>
 
-      <div style="background: rgba(13, 10, 26, 0.7); border-radius: var(--radius-md); padding: 24px; margin-bottom: 24px; border: 1px solid var(--surface-card-border);">
+      <div style="background: rgba(15, 23, 42, 0.8); border-radius: var(--radius-md); padding: 24px; margin-bottom: 24px; border: 1px solid var(--surface-card-border);">
         <div style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 6px;" id="result-student-name">Student Name</div>
         <div style="font-size: 3.2rem; font-weight: 900; color: var(--accent-gold); font-family: var(--font-heading);" id="result-score">0 pts</div>
-        <div style="display: flex; justify-content: space-around; margin-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 16px;">
+        <div id="result-bonus-detail" style="font-size: 0.88rem; color: var(--success); font-weight: 700; margin-bottom: 12px;"></div>
+        
+        <div style="display: flex; justify-content: space-around; margin-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 16px; flex-wrap: wrap; gap: 12px;">
           <div>
             <div style="font-size: 0.8rem; color: var(--text-muted);">FINAL RANK</div>
             <div style="font-size: 1.4rem; font-weight: 800; color: var(--accent-cyan);" id="result-rank">#1</div>
@@ -41,16 +53,53 @@
         </div>
       </div>
 
-      <div style="display: flex; gap: 14px; justify-content: center;">
-        <a href="leaderboard.html" class="btn btn-primary btn-block">
-          📊 View Full Leaderboard
+      <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
+        <a href="leaderboard.html" class="btn btn-primary btn-block" style="max-width: 250px;">
+          📊 View Leaderboard
         </a>
-        <a href="index.html" class="btn btn-secondary btn-block">
+        <a href="index.html" class="btn btn-secondary btn-block" style="max-width: 250px;">
           🏠 Return Home
         </a>
       </div>
     </div>
   </main>
+
+  <!-- About Creator & Platform Modal -->
+  <div id="about-modal" class="modal-overlay">
+    <div class="modal-container solid-card text-center" style="max-width: 500px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="brand-icon-svg" style="width: 32px; height: 32px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <h3 style="font-size: 1.3rem;">About IT QUIZZER</h3>
+        </div>
+        <button id="btn-close-about-modal" class="btn btn-sm btn-secondary">✕</button>
+      </div>
+
+      <div style="font-size: 3.5rem; margin-bottom: 12px;">⚡</div>
+      <h2 style="font-size: 1.8rem; margin-bottom: 6px; font-family: var(--font-heading);">IT QUIZZER</h2>
+      <p style="font-size: 0.95rem; color: var(--accent-gold); font-weight: 700; margin-bottom: 16px;">Real-Time Competition Engine</p>
+
+      <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.6;">
+        Built for College Orientations, Technical Competitions, Hackathons, and Code Quizzes with zero-latency cloud sync, fair-play anti-cheat, and dynamic speed bonuses.
+      </p>
+
+      <div style="background: rgba(8, 12, 20, 0.6); border: 1px solid var(--surface-card-border); border-radius: var(--radius-md); padding: 16px; margin-bottom: 24px;">
+        <div style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">Created & Maintained By</div>
+        <div style="font-size: 1.2rem; font-weight: 800; color: #fff;">Soham</div>
+      </div>
+
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <a href="https://instagram.com/soham.zip" target="_blank" rel="noopener" class="btn btn-instagram btn-block" style="max-width: 200px;">
+          📸 Instagram
+        </a>
+        <a href="https://linkedin.com/in/soham-zip" target="_blank" rel="noopener" class="btn btn-linkedin btn-block" style="max-width: 200px;">
+          💼 LinkedIn
+        </a>
+      </div>
+    </div>
+  </div>
 
   <!-- Firebase Web SDK Compat Libraries -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -67,20 +116,44 @@
 
       document.getElementById('result-student-name').textContent = `${pInfo.avatar || '🎓'} ${pInfo.name} (${pInfo.dept})`;
 
+      const aboutModal = document.getElementById('about-modal');
+      const navAboutBtn = document.getElementById('nav-about-btn');
+      const btnCloseAboutModal = document.getElementById('btn-close-about-modal');
+
+      if (navAboutBtn) {
+        navAboutBtn.addEventListener('click', () => aboutModal.classList.add('active'));
+      }
+      if (btnCloseAboutModal) {
+        btnCloseAboutModal.addEventListener('click', () => aboutModal.classList.remove('active'));
+      }
+
       quizStore.subscribe((state) => {
         const ranked = LeaderboardManager.getRankedParticipants(state.participants);
         const myRankInfo = ranked.find(p => p.id === pInfo.id);
 
         if (myRankInfo) {
-          document.getElementById('result-score').textContent = `${myRankInfo.score} pts`;
-          document.getElementById('result-rank').textContent = `#${myRankInfo.rank}`;
+          if (myRankInfo.eliminated) {
+            document.getElementById('result-badge-icon').textContent = '⛔';
+            document.getElementById('result-heading').textContent = 'Disqualified';
+            document.getElementById('result-score').textContent = 'ELIMINATED';
+            document.getElementById('result-score').style.color = 'var(--danger)';
+            document.getElementById('result-rank').textContent = 'OUT';
+          } else {
+            document.getElementById('result-score').textContent = `${myRankInfo.score} pts`;
+            document.getElementById('result-rank').textContent = `#${myRankInfo.rank}`;
+            
+            if (myRankInfo.speedBonusPoints > 0) {
+              document.getElementById('result-bonus-detail').textContent = `⚡ Includes +${myRankInfo.speedBonusPoints} Speed Bonus Points (<15s answers)`;
+            }
+          }
+
           document.getElementById('result-speed').textContent = `${myRankInfo.totalSpeed}s`;
 
           const totalQ = state.questions.length;
           const correctCount = Object.values(myRankInfo.answers || {}).filter(a => a.correct).length;
           document.getElementById('result-correct').textContent = `${correctCount} / ${totalQ}`;
 
-          if (myRankInfo.rank <= 3 && typeof confetti !== 'undefined') {
+          if (!myRankInfo.eliminated && myRankInfo.rank <= 3 && typeof confetti !== 'undefined') {
             confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
           }
         }

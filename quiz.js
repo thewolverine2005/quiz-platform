@@ -1,5 +1,5 @@
 /* ==========================================================================
-   PARTICIPANT QUIZ CONTROLLER
+   PARTICIPANT QUIZ CONTROLLER & ANTI-CHEAT MONITOR
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -26,6 +26,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentQuestionIndex = -1;
   let hasSubmittedForCurrent = false;
   let questionStartTime = 0;
+  let activeStateStatus = 'LOBBY';
+  let isParticipantEliminated = false;
 
   const optionMeta = [
     { class: 'option-red', shape: '▲' },
@@ -34,9 +36,90 @@ document.addEventListener('DOMContentLoaded', () => {
     { class: 'option-green', shape: '■' }
   ];
 
+  // --------------------------------------------------------------------------
+  // ANTI-CHEAT MONITORING: DISQUALIFY ON WINDOW BLUR / TAB EXIT
+  // --------------------------------------------------------------------------
+  function triggerElimination(reason) {
+    if (isParticipantEliminated || activeStateStatus !== 'ACTIVE') return;
+    isParticipantEliminated = true;
+    quizTimer.stop();
+
+    if (participantData && participantData.id) {
+      quizStore.eliminateParticipant(participantData.id, reason);
+    }
+
+    renderEliminationScreen(reason);
+  }
+
+  function renderEliminationScreen(reason) {
+    if (quizScreen) quizScreen.classList.add('hidden');
+    if (waitingScreen) {
+      waitingScreen.classList.remove('hidden');
+      waitingScreen.className = 'glass-card text-center disqualified-card';
+      waitingScreen.innerHTML = `
+        <div style="font-size: 4rem; margin-bottom: 16px;">⛔</div>
+        <h2 style="font-size: 2.2rem; color: var(--danger); margin-bottom: 12px;">YOU ARE DISQUALIFIED!</h2>
+        <p style="font-size: 1.1rem; color: #fff; margin-bottom: 20px;">
+          Reason: <strong>${reason}</strong>
+        </p>
+        <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 24px;">
+          For fair competition, exiting or changing the window during an active quiz is prohibited. You have been eliminated back to the lobby.
+        </p>
+        <a href="index.html" class="btn btn-secondary btn-block" style="max-width: 280px; margin: 0 auto;">
+          🏠 Return to Main Page
+        </a>
+      `;
+    }
+  }
+
+  // Anti-Cheat Window Event Listeners
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && activeStateStatus === 'ACTIVE' && !isParticipantEliminated) {
+      triggerElimination("Left or switched tab during active quiz");
+    }
+  });
+
+  window.addEventListener('blur', () => {
+    if (activeStateStatus === 'ACTIVE' && !isParticipantEliminated) {
+      triggerElimination("Changed window focus during active quiz");
+    }
+  });
+
+  window.addEventListener('pagehide', () => {
+    if (activeStateStatus === 'ACTIVE' && !isParticipantEliminated) {
+      triggerElimination("Exited page during active quiz");
+    }
+  });
+
+  // --------------------------------------------------------------------------
+  // STORE SUBSCRIPTION & QUIZ RENDERING
+  // --------------------------------------------------------------------------
   quizStore.subscribe((state) => {
+    activeStateStatus = state.status;
+
+    // Check if participant is eliminated in cloud state
+    const player = participantData ? state.participants[participantData.id] : null;
+    if (player && player.eliminated) {
+      isParticipantEliminated = true;
+      renderEliminationScreen(player.eliminationReason || "Eliminated from active quiz");
+      return;
+    }
+
     if (state.status === 'LOBBY') {
-      if (waitingScreen) waitingScreen.classList.remove('hidden');
+      if (waitingScreen && !isParticipantEliminated) {
+        waitingScreen.classList.remove('hidden');
+        waitingScreen.className = 'glass-card text-center';
+        waitingScreen.innerHTML = `
+          <div style="font-size: 4rem; margin-bottom: 20px;" class="pulse-glow">⏳</div>
+          <h2 style="font-size: 2.2rem; margin-bottom: 12px;">You're in the Lobby!</h2>
+          <p style="font-size: 1.1rem; margin-bottom: 24px;">
+            Sit tight! The host will start the quiz as soon as all participants have joined.
+          </p>
+          <div class="badge badge-success" style="font-size: 0.95rem; padding: 10px 20px;">
+            ● Connected to Host Room
+          </div>
+        `;
+      }
       if (quizScreen) quizScreen.classList.add('hidden');
       return;
     }
@@ -46,13 +129,15 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (waitingScreen) waitingScreen.classList.add('hidden');
-    if (quizScreen) quizScreen.classList.remove('hidden');
+    if (!isParticipantEliminated) {
+      if (waitingScreen) waitingScreen.classList.add('hidden');
+      if (quizScreen) quizScreen.classList.remove('hidden');
 
-    if (currentQuestionIndex !== state.currentQuestionIndex) {
-      currentQuestionIndex = state.currentQuestionIndex;
-      hasSubmittedForCurrent = false;
-      renderQuestion(state);
+      if (currentQuestionIndex !== state.currentQuestionIndex) {
+        currentQuestionIndex = state.currentQuestionIndex;
+        hasSubmittedForCurrent = false;
+        renderQuestion(state);
+      }
     }
   });
 
@@ -65,6 +150,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalQ = state.questions.length;
     questionNumberEl.textContent = `Question ${currentQuestionIndex + 1}`;
     questionCategoryEl.textContent = question.category || 'General Quiz';
+    
+    // Render visual graphic icon if present
+    const questionCard = document.querySelector('.question-card');
+    let visualEl = document.getElementById('question-visual-icon');
+    if (!visualEl && questionCard) {
+      visualEl = document.createElement('div');
+      visualEl.id = 'question-visual-icon';
+      visualEl.className = 'question-visual-icon';
+      questionCard.insertBefore(visualEl, questionCategoryEl);
+    }
+    if (visualEl) {
+      if (question.visual) {
+        visualEl.textContent = question.visual;
+        visualEl.classList.remove('hidden');
+      } else {
+        visualEl.classList.add('hidden');
+      }
+    }
+
     questionTextEl.textContent = question.question;
 
     progressTextEl.textContent = `${currentQuestionIndex + 1} / ${totalQ}`;
@@ -97,7 +201,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (prevAnswer) {
-      showLockedFeedback("Answer Submitted! Waiting for next question...");
+      const isBonus = prevAnswer.isBonusEligible;
+      const speedMsg = isBonus ? `<span class="speed-bonus-pill">⚡ Speed Bonus +${prevAnswer.speedBonus} pts (<15s)</span>` : '';
+      showLockedFeedback(`✓ Answer Submitted! ${speedMsg} Waiting for next question...`);
     } else {
       startTimer(question.timeLimit || CONFIG.DEFAULT_TIME_LIMIT);
     }
@@ -124,7 +230,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       },
       () => {
-        if (!hasSubmittedForCurrent) {
+        if (!hasSubmittedForCurrent && !isParticipantEliminated) {
           handleTimeExpired();
         }
       }
@@ -132,11 +238,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function handleOptionClick(optionIdx, question) {
-    if (hasSubmittedForCurrent) return;
+    if (hasSubmittedForCurrent || isParticipantEliminated) return;
     hasSubmittedForCurrent = true;
     quizTimer.stop();
 
     const timeSpentSeconds = (Date.now() - questionStartTime) / 1000;
+    const isBonusEligible = timeSpentSeconds <= CONFIG.SPEED_BONUS_THRESHOLD_SEC;
 
     const buttons = optionsGridEl.querySelectorAll('.option-btn');
     buttons.forEach((btn, idx) => {
@@ -147,7 +254,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     await quizStore.submitAnswer(participantData.id, currentQuestionIndex, optionIdx, timeSpentSeconds);
-    showLockedFeedback("Answer Locked! Waiting for host to advance...");
+    
+    const bonusBadge = isBonusEligible ? `<span class="speed-bonus-pill">⚡ Fast Bonus (<15s)!</span>` : '';
+    showLockedFeedback(`✓ Answer Locked! ${bonusBadge} Waiting for host to advance...`);
   }
 
   async function handleTimeExpired() {
@@ -160,7 +269,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function showLockedFeedback(msg) {
-    lockedFeedbackEl.textContent = msg;
+    lockedFeedbackEl.innerHTML = msg;
     lockedFeedbackEl.classList.remove('hidden');
   }
 });

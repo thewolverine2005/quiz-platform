@@ -98,12 +98,9 @@ class QuizStore {
               }
             }, (error) => {
               console.warn("Firestore Room Listener Warning:", error);
-              if (error.code === 'permission-denied') {
-                console.error("🔒 FIRESTORE RULES ARE LOCKED! Go to https://console.firebase.google.com/project/quiz-33607/firestore/rules and set allow read, write: if true;");
-              }
             });
 
-          // 2. Listen to Sub-collection of Participants (Scaled for 500+ Live Students!)
+          // 2. Listen to Sub-collection of Participants
           this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN)
             .collection('participants')
             .onSnapshot((snapshot) => {
@@ -119,9 +116,6 @@ class QuizStore {
               this.notifyListeners();
             }, (error) => {
               console.warn("Firestore Participants Listener Warning:", error);
-              if (error.code === 'permission-denied') {
-                console.error("🔒 FIRESTORE RULES ARE LOCKED! Enable read/write in Firebase Console.");
-              }
             });
         }
       } catch (err) {
@@ -179,7 +173,7 @@ class QuizStore {
     return this.state.questions[this.state.currentQuestionIndex] || null;
   }
 
-  // Atomic Write for 500+ Students Registration (Async & Awaited)
+  // Atomic Write for Participant Registration
   async registerParticipant(participant) {
     const playerData = {
       id: participant.id,
@@ -189,7 +183,9 @@ class QuizStore {
       avatar: participant.avatar || '🎓',
       score: 0,
       answers: {},
-      joinedAt: Date.now()
+      joinedAt: Date.now(),
+      eliminated: false,
+      eliminationReason: null
     };
 
     // Update Local State
@@ -205,33 +201,70 @@ class QuizStore {
         await this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN)
           .collection('participants').doc(participant.id)
           .set(playerData, { merge: true });
-        console.log("✅ Student registered in Firebase Cloud Firestore!");
       } catch (err) {
         console.error("Firestore register participant error:", err);
       }
     }
   }
 
-  // Atomic Write for Student Answer Submission (Async & Awaited)
+  // Anti-Cheat Window Exit Disqualification / Elimination
+  async eliminateParticipant(participantId, reason = "Left or switched quiz window") {
+    const player = this.state.participants[participantId] || {};
+    const updatedPlayer = {
+      ...player,
+      eliminated: true,
+      eliminationReason: reason,
+      eliminatedAt: Date.now()
+    };
+
+    this.updateState((prev) => {
+      const updatedParticipants = { ...prev.participants };
+      updatedParticipants[participantId] = updatedPlayer;
+      return { ...prev, participants: updatedParticipants };
+    });
+
+    if (this.db) {
+      try {
+        await this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN)
+          .collection('participants').doc(participantId)
+          .set(updatedPlayer, { merge: true });
+      } catch (err) {
+        console.error("Firestore eliminate participant error:", err);
+      }
+    }
+  }
+
+  // Answer Submission with <15s Speed Bonus
   async submitAnswer(participantId, questionIndex, selectedOptionIndex, timeSpentSeconds) {
     const question = this.state.questions[questionIndex];
     if (!question) return;
 
     const isCorrect = selectedOptionIndex === question.correctAnswer;
-    let pointsEarned = 0;
+    let baseMarks = 0;
+    let speedBonus = 0;
+
     if (isCorrect) {
-      const timeLimit = question.timeLimit || 30;
-      const speedFactor = Math.max(0, (timeLimit - timeSpentSeconds) / timeLimit);
-      pointsEarned = Math.round(100 + (speedFactor * 900));
+      baseMarks = question.marks || 100;
+      // Bonus Score System: If answered under 15 seconds, give extra speed bonus!
+      if (timeSpentSeconds <= CONFIG.SPEED_BONUS_THRESHOLD_SEC) {
+        // Base bonus (50 pts) + dynamic extra points for how fast under 15 seconds
+        const remainingUnder15 = CONFIG.SPEED_BONUS_THRESHOLD_SEC - timeSpentSeconds;
+        speedBonus = Math.round(50 + (remainingUnder15 / CONFIG.SPEED_BONUS_THRESHOLD_SEC) * 50);
+      }
     }
+
+    const totalPointsEarned = baseMarks + speedBonus;
 
     const player = this.state.participants[participantId] || { answers: {}, score: 0 };
     const updatedAnswers = { ...(player.answers || {}) };
     updatedAnswers[questionIndex] = {
       selectedOption: selectedOptionIndex,
-      timeSpent: timeSpentSeconds,
+      timeSpent: parseFloat(timeSpentSeconds.toFixed(2)),
       correct: isCorrect,
-      score: pointsEarned
+      baseMarks: baseMarks,
+      speedBonus: speedBonus,
+      score: totalPointsEarned,
+      isBonusEligible: isCorrect && timeSpentSeconds <= CONFIG.SPEED_BONUS_THRESHOLD_SEC
     };
 
     const newTotalScore = Object.values(updatedAnswers).reduce((sum, a) => sum + (a.score || 0), 0);
@@ -285,7 +318,6 @@ class QuizStore {
       participants: {}
     });
 
-    // Delete participants sub-collection from Cloud
     if (this.isFirebaseReady && this.db) {
       this.db.collection('quiz_sessions').doc(CONFIG.DEFAULT_ROOM_PIN)
         .collection('participants').get().then(snapshot => {

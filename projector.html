@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Projector Stage Mode - Live Quiz</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <title>Auditorium Stage Display - IT QUIZZER</title>
   <link rel="stylesheet" href="main.css">
   <link rel="stylesheet" href="projector.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -15,13 +18,17 @@
 
   <header class="projector-header">
     <div class="brand-logo" style="font-size: 1.8rem;">
-      <div class="brand-icon" style="width: 44px; height: 44px; font-size: 1.5rem;">⚡</div>
-      <div>Quiz<span>Pulse</span> <span style="font-size: 0.9rem; color: var(--accent-cyan); font-weight: 500;">STAGE DISPLAY</span></div>
+      <div class="brand-icon-svg" style="width: 44px; height: 44px;">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+      </div>
+      <div>IT<span>QUIZZER</span> <span style="font-size: 0.9rem; color: var(--accent-gold); font-weight: 600;">STAGE DISPLAY</span></div>
     </div>
 
     <div class="projector-pin-banner">
       <div>
-        <div class="projector-pin-title">JOIN AT QUIZPULSE.APP WITH PIN</div>
+        <div class="projector-pin-title">JOIN LIVE WITH PIN</div>
         <div id="projector-pin-code" class="projector-pin-code">948201</div>
       </div>
     </div>
@@ -39,7 +46,7 @@
     
     <div class="join-count-badge">
       <span>👥 Connected Participants:</span>
-      <span id="projector-join-count" style="color: var(--accent-cyan);">0</span>
+      <span id="projector-join-count" style="color: var(--accent-gold);">0</span>
     </div>
   </section>
 

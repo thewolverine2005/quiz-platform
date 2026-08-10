@@ -2,9 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Live Quiz Platform - College Events & Hackathons</title>
-  <meta name="description" content="A reusable, real-time Kahoot-style quiz platform for college events, technical competitions, hackathons, and orientations.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <title>IT QUIZZER - Live Event Competition Arena</title>
+  <meta name="description" content="A real-time Kahoot-style quiz platform for college events, technical competitions, hackathons, and orientations.">
   <link rel="stylesheet" href="main.css">
   <link rel="stylesheet" href="quiz.css">
 </head>
@@ -13,12 +16,17 @@
   <!-- Navigation Bar -->
   <nav class="navbar">
     <a href="index.html" class="brand-logo">
-      <div class="brand-icon">⚡</div>
-      <div class="brand-text">Quiz<span>Pulse</span></div>
+      <div class="brand-icon-svg">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+      </div>
+      <div class="brand-text">IT<span>QUIZZER</span></div>
     </a>
     <ul class="nav-links">
       <li><a href="join.html" class="nav-link">Join Quiz</a></li>
       <li><a href="projector.html" class="nav-link">Projector Mode</a></li>
+      <li><a id="nav-about-btn" class="nav-link">About Creator</a></li>
       <li><a href="admin-login.html" class="nav-link">Admin Portal</a></li>
     </ul>
   </nav>
@@ -27,8 +35,8 @@
   <main class="app-container center-wrapper">
     <div class="glass-card text-center" style="max-width: 650px; width: 100%;">
       <div style="font-size: 3.5rem; margin-bottom: 16px;" class="pulse-glow">🏆</div>
-      <h1 class="text-gradient" style="font-size: 2.8rem; margin-bottom: 12px;">Live College Quiz Platform</h1>
-      <p style="font-size: 1.1rem; margin-bottom: 30px;">
+      <h1 class="text-gradient" style="font-size: 2.5rem; margin-bottom: 12px;">IT QUIZZER Live Arena</h1>
+      <p style="font-size: 1.05rem; margin-bottom: 30px;">
         Real-time interactive quizzes for Orientations, Hackathons, Tech Fests, and Coding Competitions.
       </p>
 
@@ -43,7 +51,7 @@
             placeholder="ENTER 6-DIGIT PIN" 
             maxlength="6" 
             required 
-            style="font-size: 1.6rem; letter-spacing: 6px; font-weight: 800; font-family: var(--font-heading);"
+            style="font-size: 1.5rem; letter-spacing: 6px; font-weight: 800; font-family: var(--font-heading);"
           >
         </div>
         <button type="submit" class="btn btn-primary btn-lg btn-block" style="max-width: 360px; margin: 0 auto;">
@@ -63,7 +71,7 @@
           📺 Open Projector Mode
         </a>
         <a href="admin-login.html" class="btn btn-secondary btn-sm">
-          🔐 Host / Admin Login (soham.zip)
+          🔐 Host / Admin Portal Login
         </a>
       </div>
     </div>
@@ -83,6 +91,43 @@
     </div>
   </div>
 
+  <!-- About Creator & Platform Modal -->
+  <div id="about-modal" class="modal-overlay">
+    <div class="modal-container solid-card text-center" style="max-width: 500px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="brand-icon-svg" style="width: 32px; height: 32px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <h3 style="font-size: 1.3rem;">About IT QUIZZER</h3>
+        </div>
+        <button id="btn-close-about-modal" class="btn btn-sm btn-secondary">✕</button>
+      </div>
+
+      <div style="font-size: 3.5rem; margin-bottom: 12px;">⚡</div>
+      <h2 style="font-size: 1.8rem; margin-bottom: 6px; font-family: var(--font-heading);">IT QUIZZER</h2>
+      <p style="font-size: 0.95rem; color: var(--accent-gold); font-weight: 700; margin-bottom: 16px;">Real-Time Competition Engine</p>
+
+      <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.6;">
+        Built for College Orientations, Technical Competitions, Hackathons, and Code Quizzes with zero-latency cloud sync, fair-play anti-cheat, and dynamic speed bonuses.
+      </p>
+
+      <div style="background: rgba(8, 12, 20, 0.6); border: 1px solid var(--surface-card-border); border-radius: var(--radius-md); padding: 16px; margin-bottom: 24px;">
+        <div style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">Created & Maintained By</div>
+        <div style="font-size: 1.2rem; font-weight: 800; color: #fff;">Soham</div>
+      </div>
+
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <a href="https://instagram.com/soham.zip" target="_blank" rel="noopener" class="btn btn-instagram btn-block" style="max-width: 200px;">
+          📸 Instagram
+        </a>
+        <a href="https://linkedin.com/in/soham-zip" target="_blank" rel="noopener" class="btn btn-linkedin btn-block" style="max-width: 200px;">
+          💼 LinkedIn
+        </a>
+      </div>
+    </div>
+  </div>
+
   <!-- Firebase Web SDK Compat Libraries -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
@@ -94,12 +139,26 @@
   <script src="config.js"></script>
   <script src="store.js"></script>
   <script>
-    document.getElementById('pin-input').value = CONFIG.DEFAULT_ROOM_PIN;
-
     let html5QrCode = null;
     const qrModal = document.getElementById('qr-modal');
     const btnOpenScanner = document.getElementById('btn-open-scanner');
     const btnCloseScanner = document.getElementById('btn-close-scanner');
+
+    const aboutModal = document.getElementById('about-modal');
+    const navAboutBtn = document.getElementById('nav-about-btn');
+    const btnCloseAboutModal = document.getElementById('btn-close-about-modal');
+
+    if (navAboutBtn) {
+      navAboutBtn.addEventListener('click', () => {
+        aboutModal.classList.add('active');
+      });
+    }
+
+    if (btnCloseAboutModal) {
+      btnCloseAboutModal.addEventListener('click', () => {
+        aboutModal.classList.remove('active');
+      });
+    }
 
     if (btnOpenScanner) {
       btnOpenScanner.addEventListener('click', () => {

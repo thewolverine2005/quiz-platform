@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
           status: 'ACTIVE',
           questionStartTime: Date.now()
         });
-        showToast(`advanced to Question ${nextIdx + 1}`, 'info');
+        showToast(`Advanced to Question ${nextIdx + 1}`, 'info');
       } else {
         quizStore.updateState({ status: 'FINISHED' });
         showToast('🏆 Quiz Finished!', 'success');
@@ -172,11 +172,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const excelData = rankedPlayers.map(p => ({
-      Rank: p.rank,
+      Rank: p.eliminated ? 'DISQUALIFIED' : p.rank,
+      Status: p.eliminated ? `Eliminated (${p.eliminationReason || 'Window Switch'})` : 'Active',
       Name: p.name,
-      'Roll Number': p.roll,
+      Hometown: p.hometown,
       Department: p.dept,
       'Total Score (pts)': p.score,
+      'Speed Bonus Points (<15s)': p.speedBonusPoints || 0,
       'Total Speed (sec)': p.totalSpeed,
       'Questions Answered': Object.keys(p.answers || {}).length
     }));
@@ -187,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
       XLSX.utils.book_append_sheet(workbook, worksheet, "Quiz Results");
 
       const dateStr = new Date().toISOString().split('T')[0];
-      XLSX.writeFile(workbook, `College_Quiz_Results_${dateStr}.xlsx`);
+      XLSX.writeFile(workbook, `ApexQuiz_Live_Results_${dateStr}.xlsx`);
       showToast('📥 Results exported to Excel!', 'success');
     } else {
       alert('SheetJS Excel exporter library not loaded.');
@@ -206,7 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
     questionsListContainer.innerHTML = questions.map((q, idx) => `
       <div class="question-item">
         <div>
-          <span class="badge badge-primary" style="margin-bottom: 6px;">Q${idx + 1} • ${q.category || 'General'} • ${q.timeLimit || 30}s</span>
+          <span class="badge badge-primary" style="margin-bottom: 6px;">Q${idx + 1} • ${q.category || 'General'} • ${q.timeLimit || 30}s • ${q.marks || 100} pts</span>
           <div class="question-item-title">${q.question}</div>
           <div class="question-options-preview">
             ${q.options.map((opt, oIdx) => `
@@ -289,17 +291,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     participantsTableBody.innerHTML = rankedList.map(player => `
-      <tr>
+      <tr style="${player.eliminated ? 'opacity: 0.6; background: rgba(239, 68, 68, 0.05);' : ''}">
         <td>
-          <span class="badge ${player.rank === 1 ? 'badge-warning' : player.rank <= 3 ? 'badge-primary' : 'badge-secondary'}">
-            #${player.rank}
+          <span class="badge ${player.eliminated ? 'badge-danger' : player.rank === 1 ? 'badge-warning' : player.rank <= 3 ? 'badge-primary' : 'badge-secondary'}">
+            ${player.eliminated ? 'OUT' : '#' + player.rank}
           </span>
-          ${player.isTieResolvedBySpeed ? '<span title="Tiebreaker: Speed & Accuracy Resolved" style="font-size:0.75rem; margin-left:4px;">⏱️</span>' : ''}
+          ${player.isTieResolvedBySpeed && !player.eliminated ? '<span title="Tiebreaker: Speed & Accuracy Resolved" style="font-size:0.75rem; margin-left:4px;">⏱️</span>' : ''}
         </td>
-        <td><strong>${player.avatar || '🎓'} ${player.name}</strong></td>
+        <td>
+          <strong>${player.avatar || '🎓'} ${player.name}</strong>
+          ${player.eliminated ? '<span class="badge badge-danger" style="font-size:0.65rem; margin-left:6px;">⛔ Disqualified</span>' : ''}
+        </td>
         <td>📍 ${player.hometown}</td>
         <td>${player.dept || 'N/A'}</td>
-        <td><strong style="color: var(--accent-gold);">${player.score} pts</strong></td>
+        <td>
+          <strong style="color: var(--accent-gold);">${player.score} pts</strong>
+          ${player.speedBonusPoints > 0 ? `<div style="font-size:0.72rem; color:var(--success);">+${player.speedBonusPoints} speed bonus</div>` : ''}
+        </td>
         <td>${Object.keys(player.answers || {}).length} / ${state.questions.length}</td>
         <td>
           <button class="btn btn-sm btn-danger" onclick="kickParticipant('${player.id}')">Kick</button>
@@ -336,7 +344,7 @@ document.addEventListener('DOMContentLoaded', () => {
             text: joinUrl,
             width: 240,
             height: 240,
-            colorDark: "#0d0a1a",
+            colorDark: "#080c14",
             colorLight: "#ffffff",
             correctLevel: QRCode.CorrectLevel.H
           });

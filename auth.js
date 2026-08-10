@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ADMIN AUTHENTICATION & CYBERSECURITY SECURITY MODULE
+   ADMIN AUTHENTICATION & SECURITY MODULE
    ========================================================================== */
 
 class AdminAuth {
@@ -65,8 +65,10 @@ class AdminAuth {
     }
 
     const cleanUser = AdminAuth.sanitize(username.trim());
+    const validUser = CONFIG.ADMIN_USERNAME || 'admin_master';
+    const validPass = CONFIG.ADMIN_PASSWORD || CONFIG.ADMIN_RAW_PASSWORD || 'SecureQuiz2026!';
 
-    if (cleanUser === CONFIG.ADMIN_USERNAME && password === CONFIG.ADMIN_RAW_PASSWORD) {
+    if (cleanUser === validUser && password === validPass) {
       this.resetAttempts();
       sessionStorage.setItem(this.STORAGE_KEY, 'true');
       sessionStorage.setItem(this.USER_KEY, cleanUser);

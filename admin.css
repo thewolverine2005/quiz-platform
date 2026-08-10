@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ADMIN PORTAL STYLES
+   ADMIN PORTAL STYLES (OBSIDIAN SLATE DESIGN SYSTEM)
    ========================================================================== */
 
 .admin-layout {
@@ -15,7 +15,7 @@
 }
 
 .admin-sidebar {
-  background: rgba(18, 14, 34, 0.95);
+  background: rgba(15, 23, 42, 0.95);
   border-right: 1px solid var(--surface-glass-border);
   padding: 24px 16px;
   display: flex;
@@ -43,7 +43,7 @@
 
 .admin-nav-item a:hover,
 .admin-nav-item a.active {
-  background: rgba(124, 77, 255, 0.15);
+  background: rgba(37, 99, 235, 0.15);
   color: #fff;
   border-left: 3px solid var(--primary);
 }
@@ -51,6 +51,12 @@
 .admin-content {
   padding: 30px;
   overflow-y: auto;
+}
+
+@media (max-width: 600px) {
+  .admin-content {
+    padding: 16px 12px;
+  }
 }
 
 .stats-grid {
@@ -61,7 +67,7 @@
 }
 
 .stat-card {
-  background: rgba(24, 20, 42, 0.7);
+  background: rgba(15, 23, 42, 0.7);
   border: 1px solid var(--surface-glass-border);
   border-radius: var(--radius-md);
   padding: 20px;
@@ -78,12 +84,12 @@
   align-items: center;
   justify-content: center;
   font-size: 1.5rem;
-  background: rgba(124, 77, 255, 0.15);
-  color: var(--accent-cyan);
+  background: rgba(37, 99, 235, 0.15);
+  color: var(--accent-gold);
 }
 
 .stat-info h4 {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -115,7 +121,7 @@
   gap: 10px;
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
 }
 
 .status-dot {
@@ -125,7 +131,7 @@
   background: var(--text-muted);
 }
 
-.status-dot.idle { background: var(--warning); }
+.status-dot.idle, .status-dot.lobby { background: var(--warning); }
 .status-dot.active { background: var(--success); box-shadow: 0 0 10px var(--success); }
 .status-dot.paused { background: var(--info); }
 .status-dot.finished { background: var(--danger); }
@@ -134,7 +140,8 @@
   background: var(--surface-card);
   border: 1px solid var(--surface-card-border);
   border-radius: var(--radius-md);
-  overflow: hidden;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   box-shadow: var(--shadow-md);
 }
 
@@ -142,13 +149,14 @@
   width: 100%;
   border-collapse: collapse;
   text-align: left;
+  min-width: 650px;
 }
 
 .data-table th {
-  background: rgba(13, 10, 26, 0.8);
+  background: rgba(15, 23, 42, 0.95);
   padding: 16px 20px;
   font-family: var(--font-heading);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--text-secondary);
   text-transform: uppercase;
@@ -168,7 +176,7 @@
 }
 
 .question-item {
-  background: rgba(24, 20, 42, 0.8);
+  background: rgba(15, 23, 42, 0.8);
   border: 1px solid var(--surface-card-border);
   border-radius: var(--radius-md);
   padding: 20px;
@@ -176,6 +184,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .question-item-title {
@@ -199,7 +209,7 @@
 }
 
 .opt-tag.correct-opt {
-  background: rgba(0, 230, 118, 0.15);
+  background: rgba(16, 185, 129, 0.15);
   color: var(--success);
-  border: 1px solid rgba(0, 230, 118, 0.3);
+  border: 1px solid rgba(16, 185, 129, 0.3);
 }

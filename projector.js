@@ -81,6 +81,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (qNumberEl) qNumberEl.textContent = `Question ${qIndex + 1} of ${state.questions.length}`;
     if (qCategoryEl) qCategoryEl.textContent = question.category || 'General';
+
+    // Render visual graphic icon on stage display
+    const qCard = document.querySelector('.projector-question-card');
+    let visualEl = document.getElementById('proj-visual-icon');
+    if (!visualEl && qCard) {
+      visualEl = document.createElement('div');
+      visualEl.id = 'proj-visual-icon';
+      visualEl.style.fontSize = '4.5rem';
+      visualEl.style.marginBottom = '12px';
+      visualEl.style.textAlign = 'center';
+      visualEl.style.filter = 'drop-shadow(0 0 20px rgba(37, 99, 235, 0.6))';
+      qCard.insertBefore(visualEl, qTextEl);
+    }
+    if (visualEl) {
+      if (question.visual) {
+        visualEl.textContent = question.visual;
+        visualEl.classList.remove('hidden');
+      } else {
+        visualEl.classList.add('hidden');
+      }
+    }
+
     if (qTextEl) qTextEl.textContent = question.question;
 
     const counts = [0, 0, 0, 0];

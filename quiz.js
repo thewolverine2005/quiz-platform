@@ -1,6 +1,6 @@
 /* ==========================================================================
    PARTICIPANT QUIZ CONTROLLER & ANTI-CHEAT MONITOR
-   Per-Participant Guaranteed Timer & Progression Engine
+   Per-Participant Guaranteed Timer & Progression Engine + Refresh Safety Guard
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -33,6 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let isParticipantEliminated = false;
   let isQuizRendered = false;
   let isNavigatingToResult = false;
+  let isPageReloading = false;
 
   let currentSelectedOption = -1;
   let lastSelectionTimeSpent = 30;
@@ -62,11 +63,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --------------------------------------------------------------------------
-  // ANTI-CHEAT MONITORING: DISQUALIFY ON WINDOW BLUR / TAB EXIT
-  // Disable anti-cheat when quiz is finished or navigating to results
+  // ANTI-CHEAT MONITORING: DISQUALIFY ON TAB SWITCHING
+  // Page Refreshes & Redirects are Protected via beforeunload Guard
   // --------------------------------------------------------------------------
+  window.addEventListener('beforeunload', () => {
+    isPageReloading = true;
+    isNavigatingToResult = true;
+  });
+
   function triggerElimination(reason) {
-    if (isParticipantEliminated || isNavigatingToResult || activeStateStatus !== 'ACTIVE') return;
+    if (isParticipantEliminated || isNavigatingToResult || isPageReloading || activeStateStatus !== 'ACTIVE') return;
     isParticipantEliminated = true;
     quizTimer.stop();
 
@@ -98,23 +104,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Anti-Cheat Window Event Handlers with Navigation Guard
+  // Anti-Cheat Window Event Handlers with Refresh & Navigation Protection
   const onVisibilityChange = () => {
-    if (isNavigatingToResult) return;
+    if (isNavigatingToResult || isPageReloading) return;
     if (document.hidden && activeStateStatus === 'ACTIVE' && !isParticipantEliminated) {
       triggerElimination("Left or switched tab during active quiz");
     }
   };
 
   const onWindowBlur = () => {
-    if (isNavigatingToResult) return;
+    if (isNavigatingToResult || isPageReloading) return;
     if (activeStateStatus === 'ACTIVE' && !isParticipantEliminated) {
       triggerElimination("Changed window focus during active quiz");
     }
   };
 
   const onPageHide = () => {
-    if (isNavigatingToResult) return;
+    if (isNavigatingToResult || isPageReloading) return;
     if (activeStateStatus === 'ACTIVE' && !isParticipantEliminated) {
       triggerElimination("Exited page during active quiz");
     }
@@ -139,8 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Check if participant is eliminated in cloud state
     const player = participantData ? state.participants[participantData.id] : null;
-    if (player && player.eliminated && !isNavigatingToResult) {
-      // If player has already answered all questions, ignore late false elimination
+    if (player && player.eliminated && !isNavigatingToResult && !isPageReloading) {
       const totalQ = (state.questions || CONFIG.PRESET_QUESTIONS).length;
       const answersCount = Object.keys(player.answers || {}).length;
       if (answersCount < totalQ) {
@@ -180,7 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (waitingScreen) waitingScreen.classList.add('hidden');
       if (quizScreen) quizScreen.classList.remove('hidden');
 
-      // Initialize quiz on user screen when room becomes active
+      // Seamlessly restore quiz progress on page reload
       if (!isQuizRendered) {
         isQuizRendered = true;
         if (player && player.answers) {
@@ -311,7 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       },
       () => {
-        if (!isParticipantEliminated && !isNavigatingToResult) {
+        if (!isParticipantEliminated && !isNavigatingToResult && !isPageReloading) {
           handleTimeExpired();
         }
       }

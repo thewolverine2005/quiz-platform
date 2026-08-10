@@ -19,6 +19,7 @@ const CONFIG = {
     NAME: 'Soham',
     TITLE: 'Lead Developer & Creator of IT QUIZZER',
     DESCRIPTION: 'IT QUIZZER is a high-speed, real-time live event quiz competition engine built for Technical Fests, Orientations, Hackathons, and Coding Competitions with zero-latency cloud sync & automated anti-cheat monitoring.',
+    AVATAR_IMAGE: 'images/creator_soham.jpg',
     INSTAGRAM_URL: 'https://instagram.com/soham.zip',
     LINKEDIN_URL: 'https://linkedin.com/in/soham-zip'
   },
@@ -68,7 +69,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 1 — TECH KICKSTART",
-      visual: "🖥️"
+      visual: "🖥️",
+      explanation: "CPU (Central Processing Unit) is the primary hardware component that performs calculations and executes computer program instructions."
     },
     {
       id: "q2",
@@ -78,7 +80,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 1 — TECH KICKSTART",
-      visual: "🐍"
+      visual: "🐍",
+      explanation: "Python is a high-level programming language, whereas Linux, Windows, and Android are Operating Systems."
     },
     {
       id: "q3",
@@ -88,7 +91,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 1 — TECH KICKSTART",
-      visual: "💻"
+      visual: "💻",
+      explanation: "Python uses the built-in print() function to output text or computational results to the console."
     },
     {
       id: "q4",
@@ -98,7 +102,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 1 — TECH KICKSTART",
-      visual: "🎨"
+      visual: "🎨",
+      explanation: "CSS (Cascading Style Sheets) is the core web standard used to style, layout, and visually design HTML web pages."
     },
     {
       id: "q5",
@@ -108,7 +113,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 1 — TECH KICKSTART",
-      visual: "📱"
+      visual: "📱",
+      explanation: "Android was acquired and continuously developed by Google, becoming the world's most used mobile operating system."
     },
     {
       id: "q6",
@@ -123,7 +129,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 1 — TECH KICKSTART",
-      visual: "⚡"
+      visual: "⚡",
+      explanation: "RAM (Random Access Memory) acts as volatile high-speed temporary memory to hold active data for running applications."
     },
     {
       id: "q7",
@@ -133,7 +140,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 1 — TECH KICKSTART",
-      visual: "🚶‍♂️🚶‍♀️"
+      visual: "🚶‍♂️🚶‍♀️",
+      explanation: "A Queue operates on the First In, First Out (FIFO) principle, where the first added element is processed first."
     },
     {
       id: "q8",
@@ -148,7 +156,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 1 — TECH KICKSTART",
-      visual: "🗄️"
+      visual: "🗄️",
+      explanation: "SQL (Structured Query Language) is the standard language for querying, manipulating, and managing relational databases."
     },
     {
       id: "q9",
@@ -158,7 +167,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 1 — TECH KICKSTART",
-      visual: "📋"
+      visual: "📋",
+      explanation: "Ctrl + C (or Cmd + C on macOS) is the standard universal keyboard shortcut to copy selected data to the clipboard."
     },
 
     // 🔵 ROUND 2 — CYBER SHIELD
@@ -175,7 +185,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 2 — CYBER SHIELD",
-      visual: "🛡️"
+      visual: "🛡️",
+      explanation: "The CIA Triad (Confidentiality, Integrity, Availability) forms the fundamental benchmark model for information security policies."
     },
     {
       id: "q11",
@@ -185,7 +196,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 2 — CYBER SHIELD",
-      visual: "🔐"
+      visual: "🔐",
+      explanation: "R!v9#Lm2$Xp7 contains a randomized mix of uppercase, lowercase, numbers, and special characters, offering high entropy."
     },
     {
       id: "q12",
@@ -200,7 +212,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 2 — CYBER SHIELD",
-      visual: "🎣"
+      visual: "🎣",
+      explanation: "Phishing is a deceptive social engineering attack designed to trick individuals into revealing passwords or banking information."
     },
     {
       id: "q13",
@@ -210,7 +223,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 2 — CYBER SHIELD",
-      visual: "🔒"
+      visual: "🔒",
+      explanation: "HTTPS (Hypertext Transfer Protocol Secure) encrypts browser data using TLS/SSL to prevent eavesdropping."
     },
     {
       id: "q14",
@@ -225,7 +239,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 2 — CYBER SHIELD",
-      visual: "🌐"
+      visual: "🌐",
+      explanation: "VPN stands for Virtual Private Network, establishing an encrypted tunnel for web traffic while hiding IP addresses."
     },
     {
       id: "q15",
@@ -235,7 +250,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 2 — CYBER SHIELD",
-      visual: "🧱"
+      visual: "🧱",
+      explanation: "A Firewall is a security device or software that protects systems by filtering unauthorized network traffic."
     },
     {
       id: "q16",
@@ -245,7 +261,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 2 — CYBER SHIELD",
-      visual: "🔑"
+      visual: "🔑",
+      explanation: "A Cipher is a cryptographic algorithm for performing encryption and decryption of data."
     },
     {
       id: "q17",
@@ -255,7 +272,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 2 — CYBER SHIELD",
-      visual: "📞"
+      visual: "📞",
+      explanation: "Vishing (Voice Phishing) uses phone calls or voice messages to impersonate trusted entities and steal private credentials."
     },
     {
       id: "q18",
@@ -270,7 +288,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 2 — CYBER SHIELD",
-      visual: "⚠️"
+      visual: "⚠️",
+      explanation: "Urgent threats requiring link clicks are classic phishing scams. Always verify independently through official bank channels."
     },
 
     // 🟣 ROUND 3 — AI, INTERNET & FUTURE TECH
@@ -287,7 +306,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 3 — AI & FUTURE TECH",
-      visual: "🤖"
+      visual: "🤖",
+      explanation: "GPT stands for Generative Pre-trained Transformer, a neural network architecture optimized for language generation."
     },
     {
       id: "q20",
@@ -302,7 +322,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 3 — AI & FUTURE TECH",
-      visual: "📡"
+      visual: "📡",
+      explanation: "IoT stands for Internet of Things, referring to physical devices connected to the internet collecting and exchanging data."
     },
     {
       id: "q21",
@@ -312,7 +333,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 3 — AI & FUTURE TECH",
-      visual: "🧠"
+      visual: "🧠",
+      explanation: "Machine Learning is a branch of AI focused on building applications that learn from data and improve accuracy over time."
     },
     {
       id: "q22",
@@ -322,7 +344,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 3 — AI & FUTURE TECH",
-      visual: "💬"
+      visual: "💬",
+      explanation: "ChatGPT is a conversational artificial intelligence chatbot developed and launched by OpenAI."
     },
     {
       id: "q23",
@@ -337,7 +360,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 3 — AI & FUTURE TECH",
-      visual: "🎬"
+      visual: "🎬",
+      explanation: "Netflix utilizes machine learning recommendation algorithms to analyze viewing habits and suggest personalized movies."
     },
     {
       id: "q24",
@@ -352,7 +376,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 3 — AI & FUTURE TECH",
-      visual: "🖼️"
+      visual: "🖼️",
+      explanation: "Generative AI produces new original content (images, audio, code) based on user text prompts."
     },
     {
       id: "q25",
@@ -362,7 +387,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 3 — AI & FUTURE TECH",
-      visual: "🌀"
+      visual: "🌀",
+      explanation: "AI Hallucination describes a scenario where an AI model generates false or unsubstantiated information presented as fact."
     },
     {
       id: "q26",
@@ -377,7 +403,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 3 — AI & FUTURE TECH",
-      visual: "☁️"
+      visual: "☁️",
+      explanation: "Cloud computing provides on-demand access to computing services including servers, storage, and databases over the internet."
     },
     {
       id: "q27",
@@ -387,7 +414,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 3 — AI & FUTURE TECH",
-      visual: "🚗"
+      visual: "🚗",
+      explanation: "Computer Vision enables autonomous vehicles to analyze camera feeds and detect obstacles, lanes, and traffic signals."
     },
 
     // 🔴 ROUND 4 — TECH MASTERMIND
@@ -404,7 +432,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 4 — TECH MASTERMIND",
-      visual: "🔒"
+      visual: "🔒",
+      explanation: "Encryption converts readable data into ciphertext to protect confidentiality against unauthorized interception."
     },
     {
       id: "q29",
@@ -414,7 +443,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 4 — TECH MASTERMIND",
-      visual: "📦"
+      visual: "📦",
+      explanation: "git clone creates a local copy of a target Git repository hosted on remote platforms like GitHub."
     },
     {
       id: "q30",
@@ -429,7 +459,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 4 — TECH MASTERMIND",
-      visual: "🌐"
+      visual: "🌐",
+      explanation: "An IP address (Internet Protocol address) uniquely identifies a hardware interface on a computer network."
     },
     {
       id: "q31",
@@ -439,7 +470,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 4 — TECH MASTERMIND",
-      visual: "🍃"
+      visual: "🍃",
+      explanation: "MongoDB is a leading non-relational document-based NoSQL database, whereas MySQL, PostgreSQL, and Oracle are relational."
     },
     {
       id: "q32",
@@ -454,7 +486,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 4 — TECH MASTERMIND",
-      visual: "🔌"
+      visual: "🔌",
+      explanation: "An API (Application Programming Interface) allows distinct software applications to communicate and exchange data."
     },
     {
       id: "q33",
@@ -469,7 +502,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 4 — TECH MASTERMIND",
-      visual: "📈"
+      visual: "📈",
+      explanation: "Overfitting occurs when an ML algorithm memorizes training data noise, reducing generalization performance on test data."
     },
     {
       id: "q34",
@@ -479,7 +513,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 4 — TECH MASTERMIND",
-      visual: "🥞"
+      visual: "🥞",
+      explanation: "A Stack follows the Last In, First Out (LIFO) principle, where the most recently added element is removed first."
     },
     {
       id: "q35",
@@ -494,7 +529,8 @@ const CONFIG = {
       timeLimit: 30,
       marks: 100,
       category: "ROUND 4 — TECH MASTERMIND",
-      visual: "👑"
+      visual: "👑",
+      explanation: "Large Language Models (LLMs) trained on massive text corpora enable modern generative AI to synthesize coherent human language."
     }
   ]
 };

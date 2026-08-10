@@ -22,7 +22,10 @@
       </div>
       <div class="brand-text">IT<span>QUIZZER</span></div>
     </a>
-    <div style="display: flex; align-items: center; gap: 16px;">
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <button id="btn-sound-toggle" class="btn btn-secondary btn-sm" style="font-size: 0.8rem; padding: 6px 12px;">
+        🔊 Sound On
+      </button>
       <a id="nav-about-btn" class="nav-link">About Creator</a>
       <div id="player-profile-badge" style="display: flex; align-items: center; gap: 10px; font-weight: 700;">
       </div>
@@ -55,7 +58,7 @@
         <div class="quiz-progress-wrapper">
           <div class="quiz-progress-text">
             <span>Progress</span>
-            <span id="progress-text">1 / 8</span>
+            <span id="progress-text">1 / 35</span>
           </div>
           <div class="quiz-progress-bar">
             <div id="progress-fill" class="quiz-progress-fill"></div>
@@ -85,7 +88,7 @@
 
       <!-- Submission Locked Panel -->
       <div id="locked-feedback" class="locked-feedback hidden">
-        ✓ Answer Locked! Waiting for host to advance...
+        ✓ Option selected! You can switch options until timer ends.
       </div>
 
     </div>
@@ -105,18 +108,14 @@
         <button id="btn-close-about-modal" class="btn btn-sm btn-secondary">✕</button>
       </div>
 
-      <div style="font-size: 3.5rem; margin-bottom: 12px;">⚡</div>
-      <h2 style="font-size: 1.8rem; margin-bottom: 6px; font-family: var(--font-heading);">IT QUIZZER</h2>
-      <p style="font-size: 0.95rem; color: var(--accent-gold); font-weight: 700; margin-bottom: 16px;">Real-Time Competition Engine</p>
+      <img src="images/creator_soham.jpg" alt="Soham" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); box-shadow: 0 0 20px var(--primary-glow); margin-bottom: 14px;">
+
+      <h2 style="font-size: 1.8rem; margin-bottom: 4px; font-family: var(--font-heading);">Soham</h2>
+      <p style="font-size: 0.95rem; color: var(--accent-gold); font-weight: 700; margin-bottom: 16px;">Lead Developer & Creator of IT QUIZZER</p>
 
       <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.6;">
-        Built for College Orientations, Technical Competitions, Hackathons, and Code Quizzes with zero-latency cloud sync, fair-play anti-cheat, and dynamic speed bonuses.
+        IT QUIZZER is a high-speed, real-time live event quiz competition engine built for Technical Fests, Orientations, Hackathons, and Coding Competitions with zero-latency cloud sync & automated anti-cheat monitoring.
       </p>
-
-      <div style="background: rgba(8, 12, 20, 0.6); border: 1px solid var(--surface-card-border); border-radius: var(--radius-md); padding: 16px; margin-bottom: 24px;">
-        <div style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">Created & Maintained By</div>
-        <div style="font-size: 1.2rem; font-weight: 800; color: #fff;">Soham</div>
-      </div>
 
       <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
         <a href="https://instagram.com/soham.zip" target="_blank" rel="noopener" class="btn btn-instagram btn-block" style="max-width: 200px;">
@@ -137,6 +136,7 @@
   <script src="config.js"></script>
   <script src="store.js"></script>
   <script src="timer.js"></script>
+  <script src="sound.js"></script>
   <script src="quiz.js"></script>
   <script>
     const pInfo = JSON.parse(sessionStorage.getItem('quiz_participant'));

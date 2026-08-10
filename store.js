@@ -164,6 +164,22 @@ class QuizStore {
     }
   }
 
+  // Advance to Next Question or Finish Quiz
+  async nextQuestion() {
+    const nextIdx = this.state.currentQuestionIndex + 1;
+    if (nextIdx < this.state.questions.length) {
+      await this.updateState({
+        currentQuestionIndex: nextIdx,
+        status: 'ACTIVE',
+        questionStartTime: Date.now()
+      });
+    } else {
+      await this.updateState({
+        status: 'FINISHED'
+      });
+    }
+  }
+
   getRoomState() {
     return this.state;
   }
@@ -247,7 +263,6 @@ class QuizStore {
       baseMarks = question.marks || 100;
       // Bonus Score System: If answered under 15 seconds, give extra speed bonus!
       if (timeSpentSeconds <= CONFIG.SPEED_BONUS_THRESHOLD_SEC) {
-        // Base bonus (50 pts) + dynamic extra points for how fast under 15 seconds
         const remainingUnder15 = CONFIG.SPEED_BONUS_THRESHOLD_SEC - timeSpentSeconds;
         speedBonus = Math.round(50 + (remainingUnder15 / CONFIG.SPEED_BONUS_THRESHOLD_SEC) * 50);
       }

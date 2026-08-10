@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const timerContainer = document.querySelector('.timer-container');
   const lockedFeedbackEl = document.getElementById('locked-feedback');
   const btnSoundToggle = document.getElementById('btn-sound-toggle');
+  const btnSubmitAnswer = document.getElementById('btn-submit-answer');
 
   let currentQuestionIndex = -1;
   let questionStartTime = 0;
@@ -46,6 +47,14 @@ document.addEventListener('DOMContentLoaded', () => {
       btnSoundToggle.textContent = muted ? '🔇 Sound Muted' : '🔊 Sound On';
     });
     btnSoundToggle.textContent = QuizSoundManager.isMuted ? '🔇 Sound Muted' : '🔊 Sound On';
+  }
+
+  // Submit Answer & Next Question Button Listener
+  if (btnSubmitAnswer) {
+    btnSubmitAnswer.addEventListener('click', async () => {
+      if (currentSelectedOption < 0 || isParticipantEliminated) return;
+      await handleManualSubmitAndAdvance();
+    });
   }
 
   // --------------------------------------------------------------------------
@@ -187,6 +196,11 @@ document.addEventListener('DOMContentLoaded', () => {
     progressTextEl.textContent = `${currentQuestionIndex + 1} / ${totalQ}`;
     progressFillEl.style.width = `${((currentQuestionIndex + 1) / totalQ) * 100}%`;
 
+    if (btnSubmitAnswer) {
+      btnSubmitAnswer.disabled = true;
+      btnSubmitAnswer.textContent = 'Submit Answer & Next Question 🚀';
+    }
+
     lockedFeedbackEl.classList.add('hidden');
 
     const player = state.participants[participantData.id];
@@ -233,9 +247,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    if (btnSubmitAnswer) {
+      btnSubmitAnswer.disabled = false;
+    }
+
     const isBonus = lastSelectionTimeSpent <= CONFIG.SPEED_BONUS_THRESHOLD_SEC;
     const bonusMsg = isBonus ? `<span class="speed-bonus-pill">⚡ Speed Bonus Eligible (<15s)</span>` : '';
-    showLockedFeedback(`Option selected! You can switch options until timer ends. ${bonusMsg}`);
+    showLockedFeedback(`Option selected! You can switch options or click Submit below. ${bonusMsg}`);
   }
 
   function startTimer(seconds) {
@@ -269,8 +287,27 @@ document.addEventListener('DOMContentLoaded', () => {
     );
   }
 
+  async function handleManualSubmitAndAdvance() {
+    quizTimer.stop();
+    if (btnSubmitAnswer) {
+      btnSubmitAnswer.disabled = true;
+      btnSubmitAnswer.textContent = 'Submitting & Advancing... ⏳';
+    }
+
+    const buttons = optionsGridEl.querySelectorAll('.option-btn');
+    buttons.forEach(btn => btn.disabled = true);
+
+    await quizStore.submitAnswer(participantData.id, currentQuestionIndex, currentSelectedOption, lastSelectionTimeSpent);
+    await quizStore.nextQuestion();
+  }
+
   async function handleTimeExpired() {
     QuizSoundManager.playTimeUp();
+
+    if (btnSubmitAnswer) {
+      btnSubmitAnswer.disabled = true;
+      btnSubmitAnswer.textContent = 'Timer Expired! Advancing...';
+    }
 
     const buttons = optionsGridEl.querySelectorAll('.option-btn');
     buttons.forEach(btn => btn.disabled = true);
@@ -280,15 +317,13 @@ document.addEventListener('DOMContentLoaded', () => {
     await quizStore.submitAnswer(participantData.id, currentQuestionIndex, currentSelectedOption, timeSpent);
 
     if (currentSelectedOption === -1) {
-      showLockedFeedback("⏰ Time Expired! No option selected (0 pts). Advancing...");
+      showLockedFeedback("⏰ Time Expired! No option selected (0 pts credited). Advancing...");
     } else {
-      showLockedFeedback("⏰ Time Expired! Final selection locked. Advancing...");
+      showLockedFeedback("⏰ Time Expired! Selected option submitted. Advancing...");
     }
 
-    // Auto-advance question seamlessly without waiting for host!
-    setTimeout(async () => {
-      await quizStore.nextQuestion();
-    }, 1200);
+    // Auto-advance question seamlessly!
+    await quizStore.nextQuestion();
   }
 
   function showLockedFeedback(msg) {

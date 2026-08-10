@@ -32,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeStateStatus = 'LOBBY';
   let isParticipantEliminated = false;
   let isQuizRendered = false;
+  let isNavigatingToResult = false;
 
   let currentSelectedOption = -1;
   let lastSelectionTimeSpent = 30;
@@ -62,9 +63,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --------------------------------------------------------------------------
   // ANTI-CHEAT MONITORING: DISQUALIFY ON WINDOW BLUR / TAB EXIT
+  // Disable anti-cheat when quiz is finished or navigating to results
   // --------------------------------------------------------------------------
   function triggerElimination(reason) {
-    if (isParticipantEliminated || activeStateStatus !== 'ACTIVE') return;
+    if (isParticipantEliminated || isNavigatingToResult || activeStateStatus !== 'ACTIVE') return;
     isParticipantEliminated = true;
     quizTimer.stop();
 
@@ -96,24 +98,38 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Anti-Cheat Window Event Listeners
-  document.addEventListener('visibilitychange', () => {
+  // Anti-Cheat Window Event Handlers with Navigation Guard
+  const onVisibilityChange = () => {
+    if (isNavigatingToResult) return;
     if (document.hidden && activeStateStatus === 'ACTIVE' && !isParticipantEliminated) {
       triggerElimination("Left or switched tab during active quiz");
     }
-  });
+  };
 
-  window.addEventListener('blur', () => {
+  const onWindowBlur = () => {
+    if (isNavigatingToResult) return;
     if (activeStateStatus === 'ACTIVE' && !isParticipantEliminated) {
       triggerElimination("Changed window focus during active quiz");
     }
-  });
+  };
 
-  window.addEventListener('pagehide', () => {
+  const onPageHide = () => {
+    if (isNavigatingToResult) return;
     if (activeStateStatus === 'ACTIVE' && !isParticipantEliminated) {
       triggerElimination("Exited page during active quiz");
     }
-  });
+  };
+
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('blur', onWindowBlur);
+  window.addEventListener('pagehide', onPageHide);
+
+  function disableAntiCheatListeners() {
+    isNavigatingToResult = true;
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('blur', onWindowBlur);
+    window.removeEventListener('pagehide', onPageHide);
+  }
 
   // --------------------------------------------------------------------------
   // STORE SUBSCRIPTION & QUIZ RENDERING
@@ -123,10 +139,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Check if participant is eliminated in cloud state
     const player = participantData ? state.participants[participantData.id] : null;
-    if (player && player.eliminated) {
-      isParticipantEliminated = true;
-      renderEliminationScreen(player.eliminationReason || "Eliminated from active quiz");
-      return;
+    if (player && player.eliminated && !isNavigatingToResult) {
+      // If player has already answered all questions, ignore late false elimination
+      const totalQ = (state.questions || CONFIG.PRESET_QUESTIONS).length;
+      const answersCount = Object.keys(player.answers || {}).length;
+      if (answersCount < totalQ) {
+        isParticipantEliminated = true;
+        renderEliminationScreen(player.eliminationReason || "Eliminated from active quiz");
+        return;
+      }
     }
 
     if (state.status === 'LOBBY') {
@@ -150,6 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (state.status === 'FINISHED') {
+      disableAntiCheatListeners();
       window.location.href = 'result.html';
       return;
     }
@@ -161,7 +183,6 @@ document.addEventListener('DOMContentLoaded', () => {
       // Initialize quiz on user screen when room becomes active
       if (!isQuizRendered) {
         isQuizRendered = true;
-        // Determine existing answered progress for this player
         if (player && player.answers) {
           const answeredCount = Object.keys(player.answers).length;
           localQuestionIndex = answeredCount;
@@ -178,6 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalQ = questions.length;
 
     if (localQuestionIndex >= totalQ) {
+      disableAntiCheatListeners();
       window.location.href = 'result.html';
       return;
     }
@@ -185,7 +207,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const question = questions[localQuestionIndex];
     if (!question) return;
 
-    // Reset local selection state for this question
     currentSelectedOption = -1;
     lastSelectionTimeSpent = 30;
     questionStartTime = Date.now();
@@ -290,7 +311,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       },
       () => {
-        if (!isParticipantEliminated) {
+        if (!isParticipantEliminated && !isNavigatingToResult) {
           handleTimeExpired();
         }
       }
@@ -348,11 +369,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (localQuestionIndex < totalQ) {
       setTimeout(() => {
         renderCurrentLocalQuestion(state);
-      }, 500);
+      }, 400);
     } else {
+      // 35th Question Finished! Disable anti-cheat before redirecting!
+      disableAntiCheatListeners();
       setTimeout(() => {
         window.location.href = 'result.html';
-      }, 500);
+      }, 400);
     }
   }
 

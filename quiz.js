@@ -22,12 +22,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const timerText = document.getElementById('timer-text');
   const timerContainer = document.querySelector('.timer-container');
   const lockedFeedbackEl = document.getElementById('locked-feedback');
+  const btnSoundToggle = document.getElementById('btn-sound-toggle');
 
   let currentQuestionIndex = -1;
-  let hasSubmittedForCurrent = false;
   let questionStartTime = 0;
   let activeStateStatus = 'LOBBY';
   let isParticipantEliminated = false;
+
+  let currentSelectedOption = -1;
+  let lastSelectionTimeSpent = 30;
 
   const optionMeta = [
     { class: 'option-red', shape: '▲' },
@@ -35,6 +38,15 @@ document.addEventListener('DOMContentLoaded', () => {
     { class: 'option-yellow', shape: '●' },
     { class: 'option-green', shape: '■' }
   ];
+
+  // Sound Toggle Button Handler
+  if (btnSoundToggle) {
+    btnSoundToggle.addEventListener('click', () => {
+      const muted = QuizSoundManager.toggleMute();
+      btnSoundToggle.textContent = muted ? '🔇 Sound Muted' : '🔊 Sound On';
+    });
+    btnSoundToggle.textContent = QuizSoundManager.isMuted ? '🔇 Sound Muted' : '🔊 Sound On';
+  }
 
   // --------------------------------------------------------------------------
   // ANTI-CHEAT MONITORING: DISQUALIFY ON WINDOW BLUR / TAB EXIT
@@ -135,7 +147,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (currentQuestionIndex !== state.currentQuestionIndex) {
         currentQuestionIndex = state.currentQuestionIndex;
-        hasSubmittedForCurrent = false;
+        currentSelectedOption = -1;
+        lastSelectionTimeSpent = 30;
         renderQuestion(state);
       }
     }
@@ -181,32 +194,48 @@ document.addEventListener('DOMContentLoaded', () => {
 
     optionsGridEl.innerHTML = '';
 
+    if (prevAnswer) {
+      currentSelectedOption = prevAnswer.selectedOption;
+    }
+
     question.options.forEach((optText, idx) => {
       const btn = document.createElement('button');
       const meta = optionMeta[idx % optionMeta.length];
       btn.className = `option-btn ${meta.class}`;
       btn.innerHTML = `<span class="option-shape">${meta.shape}</span> ${optText}`;
 
-      if (prevAnswer) {
-        hasSubmittedForCurrent = true;
-        btn.disabled = true;
-        if (prevAnswer.selectedOption === idx) {
-          btn.classList.add('selected');
-        }
-      } else {
-        btn.addEventListener('click', () => handleOptionClick(idx, question));
+      if (currentSelectedOption === idx) {
+        btn.classList.add('selected');
       }
+
+      // Allow option switching while timer is ticking!
+      btn.addEventListener('click', () => handleOptionSwitch(idx, question));
 
       optionsGridEl.appendChild(btn);
     });
 
-    if (prevAnswer) {
-      const isBonus = prevAnswer.isBonusEligible;
-      const speedMsg = isBonus ? `<span class="speed-bonus-pill">⚡ Speed Bonus +${prevAnswer.speedBonus} pts (<15s)</span>` : '';
-      showLockedFeedback(`✓ Answer Submitted! ${speedMsg} Waiting for next question...`);
-    } else {
-      startTimer(question.timeLimit || CONFIG.DEFAULT_TIME_LIMIT);
-    }
+    startTimer(question.timeLimit || CONFIG.DEFAULT_TIME_LIMIT);
+  }
+
+  function handleOptionSwitch(optionIdx, question) {
+    if (isParticipantEliminated) return;
+    
+    QuizSoundManager.playOptionClick();
+    currentSelectedOption = optionIdx;
+    lastSelectionTimeSpent = (Date.now() - questionStartTime) / 1000;
+
+    const buttons = optionsGridEl.querySelectorAll('.option-btn');
+    buttons.forEach((btn, idx) => {
+      if (idx === optionIdx) {
+        btn.classList.add('selected');
+      } else {
+        btn.classList.remove('selected');
+      }
+    });
+
+    const isBonus = lastSelectionTimeSpent <= CONFIG.SPEED_BONUS_THRESHOLD_SEC;
+    const bonusMsg = isBonus ? `<span class="speed-bonus-pill">⚡ Speed Bonus Eligible (<15s)</span>` : '';
+    showLockedFeedback(`Option selected! You can switch options until timer ends. ${bonusMsg}`);
   }
 
   function startTimer(seconds) {
@@ -219,6 +248,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const offset = strokeDashArray - (remaining / total) * strokeDashArray;
         if (timerCircle) timerCircle.style.strokeDashoffset = offset;
 
+        // Interactive Clock Tik-Tik Sound Effect
+        QuizSoundManager.playTick(remaining <= 5);
+
         if (timerContainer) {
           if (remaining <= 5) {
             timerContainer.className = 'timer-container timer-danger';
@@ -230,42 +262,33 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       },
       () => {
-        if (!hasSubmittedForCurrent && !isParticipantEliminated) {
+        if (!isParticipantEliminated) {
           handleTimeExpired();
         }
       }
     );
   }
 
-  async function handleOptionClick(optionIdx, question) {
-    if (hasSubmittedForCurrent || isParticipantEliminated) return;
-    hasSubmittedForCurrent = true;
-    quizTimer.stop();
-
-    const timeSpentSeconds = (Date.now() - questionStartTime) / 1000;
-    const isBonusEligible = timeSpentSeconds <= CONFIG.SPEED_BONUS_THRESHOLD_SEC;
-
-    const buttons = optionsGridEl.querySelectorAll('.option-btn');
-    buttons.forEach((btn, idx) => {
-      btn.disabled = true;
-      if (idx === optionIdx) {
-        btn.classList.add('selected');
-      }
-    });
-
-    await quizStore.submitAnswer(participantData.id, currentQuestionIndex, optionIdx, timeSpentSeconds);
-    
-    const bonusBadge = isBonusEligible ? `<span class="speed-bonus-pill">⚡ Fast Bonus (<15s)!</span>` : '';
-    showLockedFeedback(`✓ Answer Locked! ${bonusBadge} Waiting for host to advance...`);
-  }
-
   async function handleTimeExpired() {
-    hasSubmittedForCurrent = true;
+    QuizSoundManager.playTimeUp();
+
     const buttons = optionsGridEl.querySelectorAll('.option-btn');
     buttons.forEach(btn => btn.disabled = true);
 
-    await quizStore.submitAnswer(participantData.id, currentQuestionIndex, -1, CONFIG.DEFAULT_TIME_LIMIT);
-    showLockedFeedback("⏰ Time Expired! Answer locked.");
+    // Finalize submission on timer expiry
+    const timeSpent = currentSelectedOption >= 0 ? lastSelectionTimeSpent : CONFIG.DEFAULT_TIME_LIMIT;
+    await quizStore.submitAnswer(participantData.id, currentQuestionIndex, currentSelectedOption, timeSpent);
+
+    if (currentSelectedOption === -1) {
+      showLockedFeedback("⏰ Time Expired! No option selected (0 pts). Advancing...");
+    } else {
+      showLockedFeedback("⏰ Time Expired! Final selection locked. Advancing...");
+    }
+
+    // Auto-advance question seamlessly without waiting for host!
+    setTimeout(async () => {
+      await quizStore.nextQuestion();
+    }, 1200);
   }
 
   function showLockedFeedback(msg) {

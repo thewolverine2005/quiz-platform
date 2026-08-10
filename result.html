@@ -6,9 +6,48 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="format-detection" content="telephone=no">
-  <title>Results & Performance - IT QUIZZER</title>
+  <title>Results & Answer Key - IT QUIZZER</title>
   <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="admin.css">
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    .explanation-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--surface-card-border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 16px;
+      text-align: left;
+      transition: border-color var(--transition-fast);
+    }
+    .explanation-card:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .explanation-box {
+      margin-top: 14px;
+      padding: 12px 16px;
+      background: rgba(8, 12, 20, 0.6);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+    .option-badge-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-right: 8px;
+      margin-top: 6px;
+    }
+    .tag-correct { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .tag-wrong { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .tag-unanswered { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.4); }
+  </style>
 </head>
 <body>
 
@@ -26,11 +65,13 @@
     </ul>
   </nav>
 
-  <main class="app-container center-wrapper">
-    <div class="glass-card text-center" style="max-width: 600px; width: 100%;">
+  <main class="app-container" style="padding-top: 20px;">
+    
+    <!-- Student Final Score Header -->
+    <div class="glass-card text-center" style="max-width: 700px; width: 100%; margin: 0 auto 30px auto;">
       <div id="result-badge-icon" style="font-size: 4rem; margin-bottom: 12px;">🎉</div>
       <h1 id="result-heading" class="text-gradient" style="font-size: 2.4rem; margin-bottom: 8px;">Quiz Completed!</h1>
-      <p style="margin-bottom: 24px;">Here is your overall performance breakdown.</p>
+      <p style="margin-bottom: 24px;">Here is your overall performance breakdown and official answer key.</p>
 
       <div style="background: rgba(15, 23, 42, 0.8); border-radius: var(--radius-md); padding: 24px; margin-bottom: 24px; border: 1px solid var(--surface-card-border);">
         <div style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 6px;" id="result-student-name">Student Name</div>
@@ -44,7 +85,7 @@
           </div>
           <div>
             <div style="font-size: 0.8rem; color: var(--text-muted);">CORRECT ANSWERS</div>
-            <div style="font-size: 1.4rem; font-weight: 800; color: var(--success);" id="result-correct">0 / 0</div>
+            <div style="font-size: 1.4rem; font-weight: 800; color: var(--success);" id="result-correct">0 / 35</div>
           </div>
           <div>
             <div style="font-size: 0.8rem; color: var(--text-muted);">TOTAL SPEED</div>
@@ -54,14 +95,51 @@
       </div>
 
       <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
-        <a href="leaderboard.html" class="btn btn-primary btn-block" style="max-width: 250px;">
-          📊 View Leaderboard
+        <a href="#section-leaderboard" class="btn btn-primary btn-block" style="max-width: 240px;">
+          🏆 View Full Leaderboard
         </a>
-        <a href="index.html" class="btn btn-secondary btn-block" style="max-width: 250px;">
-          🏠 Return Home
+        <a href="#section-explanations" class="btn btn-accent btn-block" style="max-width: 240px;">
+          📚 View Answer Key & Explanations
         </a>
       </div>
     </div>
+
+    <!-- SECTION 1: LIVE LEADERBOARD -->
+    <section id="section-leaderboard" style="margin-bottom: 40px;">
+      <div class="text-center" style="margin-bottom: 20px;">
+        <h2 class="text-gradient" style="font-size: 2rem; margin-bottom: 6px;">🏆 Official Competition Leaderboard</h2>
+        <p style="font-size: 0.95rem; color: var(--text-secondary);">Final rankings based on total score, <15s speed bonus, and time completion tiebreaker.</p>
+      </div>
+
+      <div class="data-table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Participant</th>
+              <th>Hometown</th>
+              <th>Department</th>
+              <th>Total Score</th>
+              <th>Total Speed</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-table-body">
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 2: DETAILED QUESTION KEY & EXPLANATIONS -->
+    <section id="section-explanations" style="margin-bottom: 40px;">
+      <div class="text-center" style="margin-bottom: 24px;">
+        <h2 class="text-gradient" style="font-size: 2rem; margin-bottom: 6px;">📚 Detailed Question Key & Explanations</h2>
+        <p style="font-size: 0.95rem; color: var(--text-secondary);">Comprehensive review of all 35 competition questions and technical concepts.</p>
+      </div>
+
+      <div id="explanations-list-container">
+      </div>
+    </section>
+
   </main>
 
   <!-- About Creator & Platform Modal -->
@@ -77,18 +155,14 @@
         <button id="btn-close-about-modal" class="btn btn-sm btn-secondary">✕</button>
       </div>
 
-      <div style="font-size: 3.5rem; margin-bottom: 12px;">⚡</div>
-      <h2 style="font-size: 1.8rem; margin-bottom: 6px; font-family: var(--font-heading);">IT QUIZZER</h2>
-      <p style="font-size: 0.95rem; color: var(--accent-gold); font-weight: 700; margin-bottom: 16px;">Real-Time Competition Engine</p>
+      <img src="images/creator_soham.jpg" alt="Soham" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); box-shadow: 0 0 20px var(--primary-glow); margin-bottom: 14px;">
+
+      <h2 style="font-size: 1.8rem; margin-bottom: 4px; font-family: var(--font-heading);">Soham</h2>
+      <p style="font-size: 0.95rem; color: var(--accent-gold); font-weight: 700; margin-bottom: 16px;">Lead Developer & Creator of IT QUIZZER</p>
 
       <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.6;">
-        Built for College Orientations, Technical Competitions, Hackathons, and Code Quizzes with zero-latency cloud sync, fair-play anti-cheat, and dynamic speed bonuses.
+        IT QUIZZER is a high-speed, real-time live event quiz competition engine built for Technical Fests, Orientations, Hackathons, and Coding Competitions with zero-latency cloud sync & automated anti-cheat monitoring.
       </p>
-
-      <div style="background: rgba(8, 12, 20, 0.6); border: 1px solid var(--surface-card-border); border-radius: var(--radius-md); padding: 16px; margin-bottom: 24px;">
-        <div style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">Created & Maintained By</div>
-        <div style="font-size: 1.2rem; font-weight: 800; color: #fff;">Soham</div>
-      </div>
 
       <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
         <a href="https://instagram.com/soham.zip" target="_blank" rel="noopener" class="btn btn-instagram btn-block" style="max-width: 200px;">
@@ -112,10 +186,6 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const pInfo = JSON.parse(sessionStorage.getItem('quiz_participant'));
-      if (!pInfo) return;
-
-      document.getElementById('result-student-name').textContent = `${pInfo.avatar || '🎓'} ${pInfo.name} (${pInfo.dept})`;
-
       const aboutModal = document.getElementById('about-modal');
       const navAboutBtn = document.getElementById('nav-about-btn');
       const btnCloseAboutModal = document.getElementById('btn-close-about-modal');
@@ -127,38 +197,119 @@
         btnCloseAboutModal.addEventListener('click', () => aboutModal.classList.remove('active'));
       }
 
+      if (pInfo) {
+        document.getElementById('result-student-name').textContent = `${pInfo.avatar || '🎓'} ${pInfo.name} (${pInfo.dept})`;
+      }
+
       quizStore.subscribe((state) => {
         const ranked = LeaderboardManager.getRankedParticipants(state.participants);
-        const myRankInfo = ranked.find(p => p.id === pInfo.id);
+        
+        // 1. Render Leaderboard Table
+        const leaderboardTableBody = document.getElementById('leaderboard-table-body');
+        if (leaderboardTableBody) {
+          LeaderboardManager.renderLeaderboardTable(leaderboardTableBody, ranked);
+        }
 
-        if (myRankInfo) {
-          if (myRankInfo.eliminated) {
-            document.getElementById('result-badge-icon').textContent = '⛔';
-            document.getElementById('result-heading').textContent = 'Disqualified';
-            document.getElementById('result-score').textContent = 'ELIMINATED';
-            document.getElementById('result-score').style.color = 'var(--danger)';
-            document.getElementById('result-rank').textContent = 'OUT';
-          } else {
-            document.getElementById('result-score').textContent = `${myRankInfo.score} pts`;
-            document.getElementById('result-rank').textContent = `#${myRankInfo.rank}`;
-            
-            if (myRankInfo.speedBonusPoints > 0) {
-              document.getElementById('result-bonus-detail').textContent = `⚡ Includes +${myRankInfo.speedBonusPoints} Speed Bonus Points (<15s answers)`;
+        // 2. Render Student Personal Score Card
+        if (pInfo) {
+          const myRankInfo = ranked.find(p => p.id === pInfo.id);
+
+          if (myRankInfo) {
+            if (myRankInfo.eliminated) {
+              document.getElementById('result-badge-icon').textContent = '⛔';
+              document.getElementById('result-heading').textContent = 'Disqualified';
+              document.getElementById('result-score').textContent = 'ELIMINATED';
+              document.getElementById('result-score').style.color = 'var(--danger)';
+              document.getElementById('result-rank').textContent = 'OUT';
+            } else {
+              document.getElementById('result-score').textContent = `${myRankInfo.score} pts`;
+              document.getElementById('result-rank').textContent = `#${myRankInfo.rank}`;
+              
+              if (myRankInfo.speedBonusPoints > 0) {
+                document.getElementById('result-bonus-detail').textContent = `⚡ Includes +${myRankInfo.speedBonusPoints} Speed Bonus Points (<15s answers)`;
+              }
+            }
+
+            document.getElementById('result-speed').textContent = `${myRankInfo.totalSpeed}s`;
+
+            const totalQ = state.questions.length;
+            const correctCount = Object.values(myRankInfo.answers || {}).filter(a => a.correct).length;
+            document.getElementById('result-correct').textContent = `${correctCount} / ${totalQ}`;
+
+            if (!myRankInfo.eliminated && myRankInfo.rank <= 3 && typeof confetti !== 'undefined') {
+              confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
             }
           }
-
-          document.getElementById('result-speed').textContent = `${myRankInfo.totalSpeed}s`;
-
-          const totalQ = state.questions.length;
-          const correctCount = Object.values(myRankInfo.answers || {}).filter(a => a.correct).length;
-          document.getElementById('result-correct').textContent = `${correctCount} / ${totalQ}`;
-
-          if (!myRankInfo.eliminated && myRankInfo.rank <= 3 && typeof confetti !== 'undefined') {
-            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-          }
         }
+
+        // 3. Render 35-Question Detailed Explanation Key
+        renderDetailedExplanations(state, pInfo);
       });
     });
+
+    function renderDetailedExplanations(state, pInfo) {
+      const container = document.getElementById('explanations-list-container');
+      if (!container) return;
+
+      const player = (pInfo && state.participants) ? state.participants[pInfo.id] : null;
+      const userAnswers = player ? (player.answers || {}) : {};
+
+      container.innerHTML = '';
+
+      state.questions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'explanation-card';
+
+        const userAnsObj = userAnswers[idx];
+        const userSelectedIdx = userAnsObj ? userAnsObj.selectedOption : -1;
+        const correctIdx = q.correctAnswer;
+
+        let statusBadge = '';
+        if (userSelectedIdx === -1 || userSelectedIdx === undefined) {
+          statusBadge = `<span class="option-badge-tag tag-unanswered">⚪ Unanswered (0 pts)</span>`;
+        } else if (userSelectedIdx === correctIdx) {
+          const bonusTag = userAnsObj.isBonusEligible ? ` (+⚡ Speed Bonus)` : '';
+          statusBadge = `<span class="option-badge-tag tag-correct">🟢 Correct (+${userAnsObj.marksEarned || 100} pts${bonusTag})</span>`;
+        } else {
+          statusBadge = `<span class="option-badge-tag tag-wrong">🔴 Incorrect (0 pts)</span>`;
+        }
+
+        const correctOptText = q.options[correctIdx] || 'Option';
+        const userOptText = (userSelectedIdx >= 0 && userSelectedIdx < q.options.length) ? q.options[userSelectedIdx] : 'None';
+
+        card.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 1.4rem;">${q.visual || '❓'}</span>
+              <span class="badge badge-primary">Q${idx + 1}</span>
+              <span style="font-size: 0.82rem; color: var(--accent-gold); font-weight: 700;">${q.category || 'General'}</span>
+            </div>
+            <div>${statusBadge}</div>
+          </div>
+
+          <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 12px; line-height: 1.4;">
+            ${q.question}
+          </h3>
+
+          <div style="font-size: 0.9rem; margin-bottom: 6px;">
+            <strong style="color: var(--success);">✅ Correct Answer:</strong> ${correctOptText}
+          </div>
+
+          ${(userSelectedIdx !== correctIdx && userSelectedIdx !== -1) ? `
+            <div style="font-size: 0.9rem; color: var(--danger); margin-bottom: 6px;">
+              <strong>Your Choice:</strong> ${userOptText}
+            </div>
+          ` : ''}
+
+          <div class="explanation-box">
+            <strong>💡 Technical Concept Explanation:</strong><br>
+            ${q.explanation || 'The selected option is the accurate answer based on computer science principles.'}
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
   </script>
 </body>
 </html>

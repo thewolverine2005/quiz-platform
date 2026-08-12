@@ -39,7 +39,11 @@ class QuizStore {
     const saved = localStorage.getItem('quiz_platform_state');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        return {
+          ...parsed,
+          questions: CONFIG.PRESET_QUESTIONS
+        };
       } catch (e) {
         console.error(e);
       }
@@ -193,8 +197,11 @@ class QuizStore {
   async registerParticipant(participant) {
     const playerData = {
       id: participant.id,
+      teamName: participant.teamName || participant.name,
+      leaderName: participant.leaderName || '',
       name: participant.name,
-      hometown: participant.hometown || participant.roll || 'N/A',
+      phone: participant.phone || participant.hometown || 'N/A',
+      hometown: participant.phone || participant.hometown || participant.roll || 'N/A',
       dept: participant.dept,
       avatar: participant.avatar || '🎓',
       score: 0,

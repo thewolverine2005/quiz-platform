@@ -174,9 +174,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const excelData = rankedPlayers.map(p => ({
       Rank: p.eliminated ? 'DISQUALIFIED' : p.rank,
       Status: p.eliminated ? `Eliminated (${p.eliminationReason || 'Window Switch'})` : 'Active',
-      Name: p.name,
-      Hometown: p.hometown,
-      Department: p.dept,
+      'Team Name': p.teamName || p.name,
+      'Team Leader': p.leaderName || 'N/A',
+      'Phone Number': p.phone || p.hometown || 'N/A',
+      'Course / Department': p.dept,
       'Total Score (pts)': p.score,
       'Speed Bonus Points (<15s)': p.speedBonusPoints || 0,
       'Total Speed (sec)': p.totalSpeed,
@@ -302,7 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <strong>${player.avatar || '🎓'} ${player.name}</strong>
           ${player.eliminated ? '<span class="badge badge-danger" style="font-size:0.65rem; margin-left:6px;">⛔ Disqualified</span>' : ''}
         </td>
-        <td>📍 ${player.hometown}</td>
+        <td>📞 ${player.phone || player.hometown || 'N/A'}</td>
         <td>${player.dept || 'N/A'}</td>
         <td>
           <strong style="color: var(--accent-gold);">${player.score} pts</strong>

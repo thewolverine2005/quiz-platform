@@ -64,6 +64,18 @@
         <p>Register your student profile to enter the IT QUIZZER arena.</p>
       </div>
 
+      <div class="registration-warning-box" style="background: rgba(239, 68, 68, 0.12); border: 1.5px solid rgba(239, 68, 68, 0.4); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 20px; text-align: left;">
+        <div style="display: flex; align-items: flex-start; gap: 10px;">
+          <span style="font-size: 1.3rem; line-height: 1;">⚠️</span>
+          <div>
+            <strong style="color: #ef4444; font-size: 0.92rem; display: block; margin-bottom: 4px;">CRITICAL TEAM REGISTRATION RULE:</strong>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0; line-height: 1.45;">
+              Only <strong>ONE member (Team Leader)</strong> of the team should register and play the quiz after discussing with their team members. In case of <strong>double entry</strong> or multiple registrations from the same team, the team will be <strong>disqualified</strong> immediately.
+            </p>
+          </div>
+        </div>
+      </div>
+
       <form id="form-participant-join" autocomplete="off">
         <div class="form-group">
           <label class="form-label">Choose Avatar</label>
@@ -78,30 +90,46 @@
         </div>
 
         <div class="form-group">
-          <label for="input-name" class="form-label">Full Name</label>
-          <input type="text" id="input-name" class="form-control" placeholder="Enter full name" maxlength="40" required>
+          <label for="input-team-name" class="form-label">Team Name</label>
+          <input type="text" id="input-team-name" class="form-control" placeholder="Enter Team Name" maxlength="50" required>
         </div>
 
         <div class="form-group">
-          <label for="input-hometown" class="form-label">Hometown</label>
-          <input type="text" id="input-hometown" class="form-control" placeholder="Enter hometown / city" maxlength="40" required>
+          <label for="input-leader-name" class="form-label">Team Leader's Name</label>
+          <input type="text" id="input-leader-name" class="form-control" placeholder="Enter Team Leader's Name" maxlength="50" required>
         </div>
 
         <div class="form-group">
-          <label for="select-dept" class="form-label">Department</label>
-          <select id="select-dept" class="form-control" required>
-            <option value="">Select Department...</option>
-            <option value="BCA">BCA (Bachelor of Computer Applications)</option>
-            <option value="CYS">CYS (Cyber Security)</option>
-            <option value="Computer Science & Eng.">Computer Science & Eng. (CSE)</option>
-            <option value="Information Technology">Information Technology (IT)</option>
-            <option value="Artificial Intelligence">Artificial Intelligence & DS</option>
-            <option value="MCA">MCA (Master of Computer Applications)</option>
-            <option value="B.Sc Computer Science">B.Sc Computer Science</option>
-            <option value="Electronics & Comm.">Electronics & Comm.</option>
-            <option value="Electrical & Electronics">Electrical & Electronics</option>
-            <option value="Mechanical Eng.">Mechanical Eng.</option>
-            <option value="Civil Eng.">Civil Eng.</option>
+          <label for="input-phone" class="form-label">Phone Number</label>
+          <input type="tel" id="input-phone" class="form-control" placeholder="Enter 10-digit Phone Number" maxlength="15" pattern="[0-9]{10}" title="Please enter a valid 10-digit phone number" required>
+        </div>
+
+        <div class="form-group">
+          <label for="select-dept" class="form-label">Course / Department</label>
+          <select id="select-dept" class="form-control" required style="font-size: 0.9rem;">
+            <option value="">Select Course / Department...</option>
+            <optgroup label="--- Under Graduate Courses ---">
+              <option value="B.Tech in Computer Science & Engineering">B.Tech in Computer Science & Engineering</option>
+              <option value="B.Tech in Electrical Engineering">B.Tech in Electrical Engineering</option>
+              <option value="B.Tech in Electronics and Communication Engineering">B.Tech in Electronics and Communication Engineering</option>
+              <option value="B.Tech in Mechanical Engineering">B.Tech in Mechanical Engineering</option>
+              <option value="B.Tech in Civil Engineering">B.Tech in Civil Engineering</option>
+              <option value="B.Tech C.S.E - Artificial Intelligence & Machine Learning">B.Tech C.S.E - Artificial Intelligence & Machine Learning</option>
+              <option value="Bachelor of Business Administration">Bachelor of Business Administration</option>
+              <option value="Bachelor of Business Administration (Hospital Management)">Bachelor of Business Administration (Hospital Management)</option>
+              <option value="Bachelor of Computer Application">Bachelor of Computer Application</option>
+              <option value="B.Sc in Cyber Security">B.Sc in Cyber Security</option>
+              <option value="B.Sc in Multimedia, Animation & Graphics">B.Sc in Multimedia, Animation & Graphics</option>
+              <option value="B.Sc in Hospitality & Hotel Administration">B.Sc in Hospitality & Hotel Administration</option>
+              <option value="Bachelor of Medical Laboratory Sciences">Bachelor of Medical Laboratory Sciences</option>
+              <option value="Bachelor of Optometry">Bachelor of Optometry</option>
+              <option value="B.Sc in Medical Instrumentation & Critical Care Technology">B.Sc in Medical Instrumentation & Critical Care Technology</option>
+            </optgroup>
+            <optgroup label="--- Diploma Courses ---">
+              <option value="Diploma in Electrical Engineering">Diploma in Electrical Engineering</option>
+              <option value="Diploma in Civil Engineering">Diploma in Civil Engineering</option>
+              <option value="Diploma in Mechanical Engineering">Diploma in Mechanical Engineering</option>
+            </optgroup>
             <option value="Other">Other</option>
           </select>
         </div>
@@ -241,14 +269,18 @@
 
     document.getElementById('form-participant-join').addEventListener('submit', (e) => {
       e.preventDefault();
-      const name = AdminAuth.sanitize(document.getElementById('input-name').value.trim());
-      const hometown = AdminAuth.sanitize(document.getElementById('input-hometown').value.trim());
+      const teamName = AdminAuth.sanitize(document.getElementById('input-team-name').value.trim());
+      const leaderName = AdminAuth.sanitize(document.getElementById('input-leader-name').value.trim());
+      const phone = AdminAuth.sanitize(document.getElementById('input-phone').value.trim());
       const dept = AdminAuth.sanitize(document.getElementById('select-dept').value);
 
       pendingParticipantData = {
         id: 'p_' + Math.random().toString(36).substring(2, 9),
-        name: name,
-        hometown: hometown,
+        teamName: teamName,
+        leaderName: leaderName,
+        name: `${teamName} (${leaderName})`,
+        phone: phone,
+        hometown: phone,
         dept: dept,
         avatar: selectedAvatar,
         roomPin: roomPin
@@ -278,5 +310,6 @@
       window.location.href = 'quiz.html';
     });
   </script>
+  <script src="ui-3d.js"></script>
 </body>
 </html>

@@ -24,7 +24,8 @@ class LeaderboardManager {
         totalSpeed: parseFloat(totalSpeed.toFixed(2)),
         correctCount: correctCount,
         speedBonusPoints: speedBonusPoints,
-        hometown: p.hometown || p.roll || 'N/A',
+        phone: p.phone || p.hometown || p.roll || 'N/A',
+        hometown: p.phone || p.hometown || p.roll || 'N/A',
         eliminated: p.eliminated || false
       };
     });
@@ -89,7 +90,7 @@ class LeaderboardManager {
           <strong>${player.avatar || '🎓'} ${player.name}</strong>
           ${player.eliminated ? '<span class="badge badge-danger" style="font-size:0.65rem; margin-left:6px;">⛔ Disqualified</span>' : ''}
         </td>
-        <td>📍 ${player.hometown}</td>
+        <td>📞 ${player.phone || player.hometown || 'N/A'}</td>
         <td>${player.dept}</td>
         <td>
           <strong style="color: var(--accent-gold); font-size: 1.1rem;">${player.score} pts</strong>

@@ -641,3 +641,153 @@ select.form-control option {
     font-size: 0.95rem;
   }
 }
+
+/* ==========================================================================
+   INTERACTIVE 3D DESIGN SYSTEM & PERSPECTIVE EXTENSION
+   ========================================================================== */
+
+body {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+/* 3D Glass Cards & Solid Containers */
+.glass-card, .solid-card, .stat-card {
+  transform-style: preserve-3d;
+  box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.7), 0 0 35px rgba(37, 99, 235, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  transition: transform 0.3s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.3s ease;
+  will-change: transform;
+}
+
+.glass-card:hover, .solid-card:hover {
+  box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.8), 0 0 45px rgba(37, 99, 235, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.3);
+}
+
+/* 3D Button Depth Extrusions & Presses */
+.btn {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+  will-change: transform;
+}
+
+.btn-primary {
+  box-shadow: 0 5px 0 #1d4ed8, 0 10px 20px rgba(37, 99, 235, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px) translateZ(10px);
+  box-shadow: 0 8px 0 #1d4ed8, 0 15px 28px rgba(37, 99, 235, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+}
+
+.btn-primary:active {
+  transform: translateY(3px) translateZ(0);
+  box-shadow: 0 2px 0 #1d4ed8, 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.btn-secondary {
+  box-shadow: 0 4px 0 #0f172a, 0 8px 18px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+}
+
+.btn-secondary:hover {
+  transform: translateY(-2px) translateZ(8px);
+  box-shadow: 0 6px 0 #0f172a, 0 12px 24px rgba(0, 0, 0, 0.5);
+}
+
+.btn-secondary:active {
+  transform: translateY(2px) translateZ(0);
+  box-shadow: 0 1px 0 #0f172a, 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+.btn-accent {
+  box-shadow: 0 5px 0 #0e7490, 0 10px 20px rgba(8, 145, 178, 0.35);
+}
+
+.btn-accent:hover {
+  transform: translateY(-3px) translateZ(10px);
+  box-shadow: 0 8px 0 #0e7490, 0 15px 28px rgba(8, 145, 178, 0.5);
+}
+
+.btn-accent:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #0e7490, 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.btn-success {
+  box-shadow: 0 5px 0 #047857, 0 10px 20px rgba(16, 185, 129, 0.35);
+}
+
+.btn-success:hover {
+  transform: translateY(-3px) translateZ(10px);
+  box-shadow: 0 8px 0 #047857, 0 15px 28px rgba(16, 185, 129, 0.5);
+}
+
+.btn-success:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #047857, 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* Button Click Ripple Animation */
+.ui-3d-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  transform: scale(0);
+  animation: ui3dRipple 0.6s linear;
+  pointer-events: none;
+}
+
+@keyframes ui3dRipple {
+  to {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+/* 3D Interactive Avatars */
+.avatar-option {
+  transform-style: preserve-3d;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.avatar-option:hover {
+  transform: translateY(-6px) translateZ(15px) scale(1.18);
+  box-shadow: 0 12px 25px var(--primary-glow);
+}
+
+.avatar-option.selected {
+  transform: translateY(-4px) translateZ(20px) scale(1.22);
+  box-shadow: 0 0 25px var(--primary-glow), inset 0 0 10px rgba(37, 99, 235, 0.4);
+}
+
+/* 3D Data Table Rows */
+.data-table tbody tr {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  transform-style: preserve-3d;
+}
+
+.data-table tbody tr:hover {
+  transform: translateY(-2px) translateZ(6px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), 0 0 15px rgba(37, 99, 235, 0.15);
+  background: rgba(30, 41, 59, 0.85) !important;
+}
+
+/* 3D Form Control Focus */
+.form-control {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.form-control:focus {
+  transform: translateY(-2px) translateZ(4px);
+  box-shadow: 0 0 20px rgba(37, 99, 235, 0.35), 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* 3D Modal Open Pop Animation */
+.modal-container {
+  transform-style: preserve-3d;
+  box-shadow: 0 35px 70px -15px rgba(0, 0, 0, 0.85), 0 0 40px rgba(37, 99, 235, 0.25);
+  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+}
+
